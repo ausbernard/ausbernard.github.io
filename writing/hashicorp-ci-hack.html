@@ -438,7 +438,7 @@
 
     <p><strong>In my opinion, the biggest finding will ultimately be whether build and signing credentials were exposed.</strong> That's the one that worries me most, because signing keys are what tell everyone downstream that a release is legitimate. I'm not saying that to pile on. I just want to send the team some encouragement, because working through that question is not fun.</p>
 
-    <p>And it's more than an audit of logs. Researchers reported that two HashiCorp automation accounts pushed malicious workflows into 12 repositories. Those workflows were designed to extract CI/CD credentials. The team now has to answer hard questions: how the attackers got into those bot accounts, what permissions those accounts had, and where the credentials they could reach were stored, whether in GitHub Secrets, HashiCorp's internal Vault, or a cloud identity provider.</p>
+    <p>And it's more than an audit of logs. Researchers reported that two HashiCorp automation accounts pushed malicious workflows into 12 repositories. Those workflows were designed to extract CI/CD credentials.<sup><a href="#src-3">3</a></sup> The team now has to answer hard questions: how the attackers got into those bot accounts, what permissions those accounts had, and where the credentials they could reach were stored, whether in GitHub Secrets, HashiCorp's internal Vault, or a cloud identity provider.</p>
 
     <h2>Let's break this down</h2>
 
@@ -454,7 +454,7 @@
 
     <p>HashiCorp products, particularly Terraform, are widely used across the industry for Infrastructure as Code (IaC), so a lot of us are in this together. Until the full scope is known, it's reasonable for customers to check their own software supply chain and follow HashiCorp's recommended precautions.</p>
 
-    <p>In particular, Aikido reported that credentials appearing to include release keys and signing-service credentials were exposed. Someone with access to these credentials could potentially sign malicious software so that it appears legitimate. This is a reported exposure, not confirmation that a malicious release has been published.</p>
+    <p>In particular, Aikido reported that credentials appearing to include release keys and signing-service credentials were exposed.<sup><a href="#src-3">3</a></sup> Someone with access to these credentials could potentially sign malicious software so that it appears legitimate. This is a reported exposure, not confirmation that a malicious release has been published.</p>
 
     <p>HashiCorp has updated its recommended precautions<sup><a href="#src-2">2</a></sup>, and based on its investigation to date, it has not identified evidence that published community or enterprise releases of its products have been compromised.</p>
 
@@ -466,8 +466,9 @@
 
     <h3>Sources</h3>
     <ol>
-      <li id="src-1"><a href="https://step-staging.webflow.io/blog/hashicorp-ci-bot-compromise-timeline">StepSecurity: HashiCorp CI bot compromise timeline</a></li>
+      <li id="src-1"><a href="https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline">StepSecurity: HashiCorp CI bot compromise timeline</a></li>
       <li id="src-2"><a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844">HashiCorp: HCSEC-2026-64, Security update regarding HashiCorp CI systems</a></li>
+      <li id="src-3"><a href="https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk">Aikido: Stolen HashiCorp release keys put Terraform and Vault users at risk</a></li>
     </ol>
 
   </div>
