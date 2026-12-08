@@ -430,15 +430,15 @@
 
     <p>From a platform perspective, a compromise of the CI environment can become a software supply-chain attack. This means the systems used to build, sign, and distribute software may have been accessed by someone who should not have access.</p>
 
-    <h2>A vague statement</h2>
+    <h2>What the team is going through right now</h2>
 
-    <p>I appreciate that they released a statement, but it was incredibly vague. They say they have found no evidence that published community or enterprise releases were compromised. <strong>But</strong> they haven't confirmed whether build and signing credentials were exposed, which is worrisome.</p>
+    <p>If you've ever been on the other side of an incident like this, you know what the first few days feel like. It's a lot of work, a lot of stress, and honestly, a little panic. The questions come fast: <em>Was this something I did? How long has this been out there? Is our whole platform compromised?</em></p>
 
-    <p>From experience, if you're putting out a statement like this, you know something is wrong, but you don't yet know exactly where or how big the problem is. You need to understand the impact by combing through logs and systems to determine the extent of the breach.</p>
+    <p>That's where the HashiCorp team is right now. Their bulletin is careful about what they know and what they don't know yet. They say they have found no evidence that published community or enterprise releases were compromised, and they're still working out whether build and signing credentials were exposed. That's the honest answer this early in an investigation. You know something is wrong, but you don't yet know exactly where or how big the problem is, and the only way to find out is to comb through logs and systems one by one.</p>
 
-    <p>This investigation is more than an audit of logs. Researchers reported that two HashiCorp automation accounts pushed malicious workflows into 12 repositories. Those workflows were designed to extract CI/CD credentials.</p>
+    <p><strong>In my opinion, the biggest finding will ultimately be whether build and signing credentials were exposed.</strong> That's the one that worries me most, because signing keys are what tell everyone downstream that a release is legitimate. I'm not saying that to pile on. I just want to send the team some encouragement, because working through that question is not fun.</p>
 
-    <p>I wonder how the attackers initially gained access to these bot accounts and what permissions they had. Were credentials stored in GitHub Secrets, HashiCorp's internal Vault, or retrieved through cloud identity providers?</p>
+    <p>And it's more than an audit of logs. Researchers reported that two HashiCorp automation accounts pushed malicious workflows into 12 repositories. Those workflows were designed to extract CI/CD credentials. The team now has to answer hard questions: how the attackers got into those bot accounts, what permissions those accounts had, and where the credentials they could reach were stored, whether in GitHub Secrets, HashiCorp's internal Vault, or a cloud identity provider.</p>
 
     <h2>Let's break this down</h2>
 
@@ -446,17 +446,21 @@
 
     <p>HashiCorp appears to use GitHub Actions, with automation accounts that have permissions to interact with repositories and workflows. The attackers used these trusted automation identities to introduce malicious code into the pipelines.</p>
 
-    <p>Even if you store secrets securely in Vault or GitHub Secrets, your CI workflow still needs permission to retrieve them. If an attacker can modify a workflow that has access to those secrets, they may be able to use that same permission to extract them. <strong>The secret manager itself doesn't automatically protect against a compromised workflow.</strong></p>
+    <p>Even if you store secrets securely in Vault or GitHub Secrets, your CI workflow still needs permission to retrieve them. If an attacker can modify a workflow that has access to those secrets, they may be able to use that same permission to extract them. <strong>The secret manager itself doesn't automatically protect against a compromised workflow.</strong> That isn't a HashiCorp-specific problem. It's one every platform team running CI has to solve.</p>
 
     <p>StepSecurity reconstructed 25 malicious files from public GitHub data.<sup><a href="#src-1">1</a></sup> Researchers also reported that the attackers attempted to authenticate against HashiCorp's internal CI Vault using GitHub OIDC tokens to access stored secrets and credentials. Some of these attempts were rejected, so we shouldn't assume they successfully accessed the Vault.</p>
 
     <h2>Why this matters to the rest of us</h2>
 
-    <p>This impacts many of us because HashiCorp products, particularly Terraform, are widely used across the industry for Infrastructure as Code (IaC). Without knowing the full scope, customers need to consider whether their software supply chain could be at risk. It diminishes confidence in the integrity of future releases and providers.</p>
+    <p>HashiCorp products, particularly Terraform, are widely used across the industry for Infrastructure as Code (IaC), so a lot of us are in this together. Until the full scope is known, it's reasonable for customers to check their own software supply chain and follow HashiCorp's recommended precautions.</p>
 
     <p>In particular, Aikido reported that credentials appearing to include release keys and signing-service credentials were exposed. Someone with access to these credentials could potentially sign malicious software so that it appears legitimate. This is a reported exposure, not confirmation that a malicious release has been published.</p>
 
-    <p>HashiCorp has updated its recommended precautions, but based on its investigation to date, it has not identified evidence that published community or enterprise releases of its products have been compromised.</p>
+    <p>HashiCorp has updated its recommended precautions, and based on its investigation to date, it has not identified evidence that published community or enterprise releases of its products have been compromised.</p>
+
+    <p>It's also a good week for the rest of us to look at our own pipelines. Which workflows can read which secrets? Who, or what, can change those workflows? Most of us would have a hard time answering that quickly.</p>
+
+    <p>To the HashiCorp team: thank you for sharing what you know as you learn it. Our jobs are hard, and incidents like this are some of the hardest days in them. Take care of yourselves while you work through it.</p>
 
     <hr />
 
