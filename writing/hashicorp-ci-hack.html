@@ -424,7 +424,7 @@
 
   <div class="post-body">
 
-    <p>HashiCorp was attacked on December 5, 2026.<sup><a href="#src-1">1</a></sup> On December 7, HashiCorp released a security bulletin stating that they had identified potentially malicious activity involving their CI systems.</p>
+    <p>HashiCorp was attacked on December 5, 2026.<sup><a href="#src-1">1</a></sup> On December 7, HashiCorp released a security bulletin stating that they had identified potentially malicious activity involving their CI systems.<sup><a href="#src-2">2</a></sup></p>
 
     <p>They have taken steps to contain the activity. Their investigation includes potential unauthorized access to credentials used in their software build, signing, and distribution processes, as well as any potential impact on published software releases.</p>
 
@@ -456,7 +456,7 @@
 
     <p>In particular, Aikido reported that credentials appearing to include release keys and signing-service credentials were exposed. Someone with access to these credentials could potentially sign malicious software so that it appears legitimate. This is a reported exposure, not confirmation that a malicious release has been published.</p>
 
-    <p>HashiCorp has updated its recommended precautions, and based on its investigation to date, it has not identified evidence that published community or enterprise releases of its products have been compromised.</p>
+    <p>HashiCorp has updated its recommended precautions<sup><a href="#src-2">2</a></sup>, and based on its investigation to date, it has not identified evidence that published community or enterprise releases of its products have been compromised.</p>
 
     <p>It's also a good week for the rest of us to look at our own pipelines. Which workflows can read which secrets? Who, or what, can change those workflows? Most of us would have a hard time answering that quickly.</p>
 
@@ -467,6 +467,7 @@
     <h3>Sources</h3>
     <ol>
       <li id="src-1"><a href="https://step-staging.webflow.io/blog/hashicorp-ci-bot-compromise-timeline">StepSecurity: HashiCorp CI bot compromise timeline</a></li>
+      <li id="src-2"><a href="https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844">HashiCorp: HCSEC-2026-64, Security update regarding HashiCorp CI systems</a></li>
     </ol>
 
   </div>
