@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ausb</title>
+  <title>Austin Edmonson</title>
+  <meta name="description" content="Austin Edmonson builds internal platforms that make thousands of engineers faster. Writing on developer experience, CI/CD, Kubernetes, and AI-assisted delivery." />
   <script>
     try {
       var t = localStorage.getItem('theme');
@@ -13,904 +14,409 @@
     } catch (e) {}
   </script>
   <style>
+    /* ---------- Tokens ---------- */
     :root {
       --bg: #FCFCFA;
-      --border: #E3DCC9;
       --ink: #1A1A1A;
       --muted: #7A7461;
-      --tint-rgb: 26, 26, 26;
-    }
+      --border: #E3DCC9;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-mark svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .brand-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-    }
-
-    .brand-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 200;
-    }
-
-    nav a:hover {
-      color: var(--ink);
-    }
-
-    .theme-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .theme-toggle:hover {
-      color: var(--ink);
-    }
-
-    .theme-toggle svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .nav-toggle {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .nav-toggle svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    @media (max-width: 700px) {
-      .nav-toggle {
-        display: flex;
-      }
-
-      nav {
-        display: none;
-        position: absolute;
-        top: 64px;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        padding: 8px 24px 20px;
-        z-index: 20;
-      }
-
-      nav.nav-open {
-        display: flex;
-      }
-
-      nav a {
-        width: 100%;
-        padding: 12px 0;
-      }
-
-      .header-controls {
-        gap: 12px;
-      }
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
     }
 
     html.dark-mode {
       --bg: #0F0F0E;
-      --border: #2A2824;
       --ink: #EDEBE6;
       --muted: #A39E90;
-      --tint-rgb: 237, 235, 230;
+      --border: #2A2824;
+      --cobalt: #5B8FFF;
       color-scheme: dark;
     }
 
-    .brand-mark path {
-      stroke: var(--bg);
-    }
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
 
-    html.theme-fading,
-    html.theme-fading *,
-    html.theme-fading *::before,
-    html.theme-fading *::after {
-      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
-        box-shadow 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
-    }
-
-
-
-    main {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 0 24px 120px;
-    }
-
-    .hero {
-      border-bottom: 1px solid var(--border);
-      padding: 48px 24px 40px;
-    }
-
-    .hero-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 28px;
-    }
-
-    .hero-portrait-wrap {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      margin: 0 auto;
-      order: -1;
-    }
-
-    .hero-portrait-ring {
-      position: absolute;
-      inset: -14px;
-      border-radius: 50%;
-      background: var(--border);
-      opacity: 0.55;
-      z-index: 0;
-    }
-
-    .hero-avatar {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .hero-name {
-      font-size: clamp(2.25rem, 4vw + 1.4rem, 2.375rem);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-      color: var(--ink);
+    html, body {
       margin: 0;
+      min-height: 100%;
+      background: var(--bg);
     }
 
-    .hero-subtext {
-      font-size: 17px;
-      font-weight: 400;
-      color: var(--muted);
-      line-height: 1.6;
-      max-width: 46ch;
-      margin: 16px 0 0;
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
     }
 
-    .social-row {
-      display: flex;
-      gap: 12px;
-      margin-top: 28px;
-    }
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
 
-    @media (min-width: 860px) {
-      .hero {
-        padding: 72px 24px 64px;
-      }
-
-      .hero-inner {
-        max-width: 880px;
-        display: grid;
-        grid-template-columns: 300px 1fr;
-        align-items: center;
-        gap: 64px;
-      }
-
-      .hero-portrait-wrap {
-        width: 300px;
-        height: 300px;
-        margin: 0;
-        order: 0;
-      }
-
-      .hero-name {
-        font-size: clamp(2.25rem, 2vw + 1.6rem, 2.5rem);
-      }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .hero-portrait-wrap,
-      .hero-name,
-      .hero-subtext,
-      .hero-content .social-row {
-        animation: hero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-      }
-
-      .hero-portrait-wrap { animation-delay: 0s; }
-      .hero-name { animation-delay: 0.08s; }
-      .hero-subtext { animation-delay: 0.16s; }
-      .hero-content .social-row { animation-delay: 0.24s; }
-    }
-
-    @keyframes hero-rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .social-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    .social-box:hover {
-      border-color: #EC4899;
-      color: #EC4899;
-    }
-
-    .social-box svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    main section {
-      margin-top: 56px;
-    }
-
-    .impact-list {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .impact-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 14px 10px;
-      margin: 0 -10px;
-      border-radius: 8px;
-      background: transparent;
-      transition: background-color 0.2s ease;
-      text-decoration: none;
-      color: var(--ink);
-    }
-
-    .impact-item:hover {
-      background: rgba(var(--tint-rgb), 0.05);
-    }
-
-    .impact-list a.impact-item {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .impact-list a.impact-item:last-of-type {
-      border-bottom: none;
-    }
-
-    .impact-arrow {
-      color: #EC4899;
-      font-size: 16px;
-      line-height: 1.5;
-      flex-shrink: 0;
-    }
-
-    .impact-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
+    /* ---------- Name ---------- */
+    .name {
       margin: 0;
-    }
-
-    .impact-subtitle {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--muted);
-      margin: 4px 0 0;
-    }
-
-    .impact-heading {
+      font-family: var(--font-mono);
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.005em;
-      color: var(--ink);
-      margin: 0 0 16px;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
     }
 
-    .impact-grid {
+    .masthead {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .impact-card {
-      display: block;
-      padding: 20px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      text-decoration: none;
-      color: var(--ink);
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .impact-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--ink);
-      box-shadow: 0 10px 24px rgba(var(--tint-rgb), 0.08);
-    }
-
-    .impact-card-featured {
-      background: rgba(236, 72, 153, 0.05);
-      border-color: rgba(236, 72, 153, 0.25);
-    }
-
-    .impact-card-featured:hover {
-      border-color: #EC4899;
-      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.12);
-    }
-
-    .impact-stat-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, max-content));
-      gap: 14px 28px;
-      margin: 0 0 18px;
-    }
-
-    .impact-stat-number {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--ink);
-      margin: 0;
-      white-space: nowrap;
-    }
-
-    .impact-stat-label {
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--muted);
-      margin: 2px 0 0;
-    }
-
-    .impact-card-head {
-      display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px 24px;
     }
 
-    .impact-card-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 0;
-    }
-
-    .impact-card-arrow {
-      color: #EC4899;
-      font-size: 16px;
-      flex-shrink: 0;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .impact-card:hover .impact-card-arrow {
-      transform: translateX(3px);
-    }
-
-    .impact-card-subtitle {
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
       font-size: 14px;
-      font-weight: 400;
+    }
+
+    .site-nav a {
       color: var(--muted);
-      margin: 4px 0 0;
-    }
-
-    .writing-list {
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-    }
-
-    .writing-item {
-      display: block;
       text-decoration: none;
-      color: var(--ink);
-    }
-
-    .writing-item-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .writing-item-title {
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: -0.005em;
-      color: var(--ink);
-      margin: 0;
+      padding: 6px 0;
       transition: color 0.2s ease;
     }
 
-    .writing-item:hover .writing-item-title {
-      color: #EC4899;
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
     }
 
-    .writing-item-arrow {
-      color: #EC4899;
-      font-size: 16px;
-      flex-shrink: 0;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .writing-item:hover .writing-item-arrow {
-      transform: translateX(3px);
-    }
-
-    .writing-item-subtitle {
-      font-size: 14px;
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
       font-weight: 400;
-      line-height: 1.55;
-      color: var(--muted);
-      max-width: 60ch;
-      margin: 8px 0 0;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
     }
 
-    .work-card {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-    }
-
-    .work-list {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .work-cv-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 24px;
-      padding: 14px;
-      border-radius: 10px;
-      background: rgba(var(--tint-rgb), 0.05);
+    .intro-lead {
+      font-weight: 700;
       color: var(--ink);
-      font-size: 15px;
-      font-weight: 600;
+    }
+
+    .intro-sub { color: var(--muted); }
+
+    .role span { display: block; }
+
+    .almost {
+      font-size: 0.78em;
+      color: var(--muted);
+    }
+
+    /* Cloudflare mark as an orange outline, hollow center. */
+    .role-logo {
+      display: inline-block;
+      width: 1.9em;
+      height: 1.15em;
+      margin-left: 0.45em;
+      vertical-align: -0.2em;
+      fill: none;
+      stroke: #F6821F;
+      stroke-width: 0.9;
+      stroke-linejoin: round;
+      overflow: visible;
+    }
+
+    .role {
+      margin: 20px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .post-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
       text-decoration: none;
     }
 
-    .work-cv-button:hover {
-      background: rgba(var(--tint-rgb), 0.09);
-    }
+    .post-list li:first-child .post { padding-top: 0; }
 
-    .work-cv-button svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .work-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-    }
-
-    .work-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .work-logo-img {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-    }
-
-
-
-    .work-logo-img img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-    }
-
-    .work-logo-fill img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    .work-body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .work-company {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 0 0 8px;
-    }
-
-    .work-stints {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .work-stint {
+    .post-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 24px;
     }
 
-    .work-role {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--muted);
-      margin: 0;
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
     }
 
-    .work-dates {
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
       font-size: 13px;
       color: var(--muted);
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    .work-dates-current {
-      color: var(--ink);
-      font-weight: 600;
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
     }
 
-    @media (max-width: 480px) {
-      .work-stint {
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    /* Secondary action: outline in the Courier + cobalt system, fills on hover. */
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--cobalt);
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .more-link span { transition: transform 0.2s var(--ease-out); }
+
+    .more-link:hover,
+    .more-link:focus-visible {
+      background: var(--cobalt);
+      color: var(--bg);
+    }
+
+    .more-link:active { transform: translateY(1px); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
         flex-direction: column;
-        gap: 2px;
+        gap: 4px;
       }
     }
 
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .role, .rule, .work, .writing { animation: rise 0.6s var(--ease-out) both; }
+      .role { animation-delay: 0.05s; }
+      .rule { animation-delay: 0.1s; }
+      .work { animation-delay: 0.2s; }
+      .writing { animation-delay: 0.3s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-mark">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M15 3 9 21" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="brand-divider"></div>
-    <a href="index.html" class="brand-name">Austin Edmonson</a>
-  </div>
-
-  <div class="header-controls">
-    <nav id="siteNav">
-    <a href="writing/index.html">Articles</a>
-    <a href="about.html">About</a>
-    <a href="projects/index.html">Projects</a>
-    <a href="uses.html">Uses</a>
+<main class="page">
+  <header class="masthead">
+    <p class="name">Austin Edmonson</p>
+    <nav class="site-nav" aria-label="Site">
+      <a href="about.html">About</a>
+      <a href="projects/index.html">Projects</a>
     </nav>
+  </header>
 
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-      </svg>
-    </button>
+  <h1 class="intro">
+    <span class="intro-lead">I build internal platforms that make thousands of engineers faster.</span>
+    <span class="intro-sub">Engineer focused on developer experience, CI/CD, Kubernetes, and AI-assisted software delivery.</span>
+  </h1>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-  </div>
-</header>
+  <p class="role">
+    <span><small class="almost">(almost)</small> Systems Engineer III at Cloudflare<svg class="role-logo" viewBox="-0.5 3.5 25 15" aria-hidden="true" focusable="false"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg></span>
+    <span>Previously Senior Software Engineer at The Home Depot</span>
+  </p>
 
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-portrait-wrap">
-      <div class="hero-portrait-ring" aria-hidden="true"></div>
-      <img src="assets/austin-headshot.jpeg" alt="Austin Edmonson" class="hero-avatar" />
-    </div>
-    <div class="hero-content">
-      <h1 class="hero-name">I build internal platforms that make thousands of engineers faster.</h1>
-      <p class="hero-subtext">Engineer focused on developer experience, CI/CD, Kubernetes, and AI-assisted software delivery.</p>
+  <hr class="rule" />
 
-      <div class="social-row">
-        <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener" class="social-box">
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4.98" cy="3.5" r="2"/><rect x="3.5" y="8" width="2.97" height="13"/><path d="M9 8h3v1.8h.05c.42-.8 1.46-1.8 3-1.8 3.2 0 3.8 2.1 3.8 4.9V21H16v-7.5c0-1.8-.03-4-2.5-4-2.5 0-2.9 1.9-2.9 3.9V21H9V8z"/></svg>
+  <section class="section work" aria-labelledby="work-label">
+    <h2 class="section-label" id="work-label">Work</h2>
+
+    <ul class="post-list">
+      <li>
+        <a href="work/cicd-platform.html" class="post">
+          <span class="post-head">
+            <span class="post-title">CI/CD Platform</span>
+            <span class="post-date">5K+ engineers · 52K+ repos</span>
+          </span>
+          <span class="post-excerpt">One paved-road pipeline replacing a patchwork of TeamCity, Concourse, Jenkins, and ad hoc Actions, with scanning and testing built in.</span>
         </a>
-        <a href="https://github.com/ausbernard" target="_blank" rel="noopener" class="social-box">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.1 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55 0-.27-.01-1.16-.02-2.11-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.64 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .3.2.66.79.55A10.51 10.51 0 0 0 23.5 12c0-6.27-5.23-11.5-11.5-11.5Z"/></svg>
+      </li>
+      <li>
+        <a href="work/github-actions-platform.html" class="post">
+          <span class="post-head">
+            <span class="post-title">GitHub Actions Runner Platform</span>
+            <span class="post-date">600+ peak runners · 24/7</span>
+          </span>
+          <span class="post-excerpt">Moved enterprise builds off unstable self-hosted machines onto ephemeral, autoscaling Kubernetes runners.</span>
         </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<main>
-  <section>
-    <h2 class="impact-heading">Engineering impact</h2>
-    <div class="impact-grid">
-      <a href="work/cicd-platform.html" class="impact-card impact-card-featured">
-        <div class="impact-stat-row">
-          <div>
-            <p class="impact-stat-number">5K+</p>
-            <p class="impact-stat-label">engineers</p>
-          </div>
-          <div>
-            <p class="impact-stat-number">52K+</p>
-            <p class="impact-stat-label">repositories</p>
-          </div>
-        </div>
-        <div class="impact-card-head">
-          <p class="impact-card-title">CI/CD Platform</p>
-          <span class="impact-card-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="impact-card-subtitle">Standardized software delivery across the organization.</p>
-      </a>
-      <a href="work/github-actions-platform.html" class="impact-card">
-        <div class="impact-stat-row">
-          <div>
-            <p class="impact-stat-number">600+</p>
-            <p class="impact-stat-label">peak concurrent runners</p>
-          </div>
-          <div>
-            <p class="impact-stat-number">24/7</p>
-            <p class="impact-stat-label">ephemeral autoscaling</p>
-          </div>
-        </div>
-        <div class="impact-card-head">
-          <p class="impact-card-title">GitHub Actions Runner Platform</p>
-          <span class="impact-card-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="impact-card-subtitle">Elastic Kubernetes runners powering enterprise builds.</p>
-      </a>
-    </div>
+      </li>
+    </ul>
   </section>
 
-  <section>
-    <h2 class="impact-heading">Writing</h2>
-    <div class="writing-list">
-      <a href="writing/hashicorp-ci-hack.html" class="writing-item">
-        <div class="writing-item-head">
-          <p class="writing-item-title">Hard Day for HashiCorp Team — How Big Is the CI Compromise?</p>
-          <span class="writing-item-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="writing-item-subtitle">A hard week for the HashiCorp team, and a reminder for all of us running CI: any workflow that can read a secret can leak it.</p>
-      </a>
-      <a href="writing/four-months-interviewing.html" class="writing-item">
-        <div class="writing-item-head">
-          <p class="writing-item-title">I Had the Right Plan. I Ran Half of It.</p>
-          <span class="writing-item-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="writing-item-subtitle">Four take-homes, five technicals, forty rejections, one offer. I had the right study plan and ran half of it, in the wrong order.</p>
-      </a>
-      <a href="writing/hexagonal-architecture-didnt-fit.html" class="writing-item">
-        <div class="writing-item-head">
-          <p class="writing-item-title">Why Hexagonal Architecture Didn't Fit My Enterprise Reality</p>
-          <span class="writing-item-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="writing-item-subtitle">Hexagonal, Clean, DDD: the vocabulary assumes one team owns every layer. When ten teams own ten layers, the pressure is different, and nobody's named it yet.</p>
-      </a>
-      <a href="writing/partida-technical-breakdown.html" class="writing-item">
-        <div class="writing-item-head">
-          <p class="writing-item-title">Building Partida: A Technical Breakdown</p>
-          <span class="writing-item-arrow" aria-hidden="true">→</span>
-        </div>
-        <p class="writing-item-subtitle">Real bugs, real code, real numbers: the split Base import, the Alembic surprise, the enum-as-primary-key that broke at scale.</p>
-      </a>
-    </div>
+  <section class="section writing" aria-labelledby="writing-label">
+    <h2 class="section-label" id="writing-label">Writing</h2>
+
+    <ul class="post-list">
+      <li>
+        <a href="writing/tencent-math-research-assistants.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Tencent Wants Open Models to Help Mathematicians, Not Replace Them</span>
+            <time class="post-date" datetime="2026-12">December 2026</time>
+          </span>
+          <span class="post-excerpt">Tencent tested seven models on 140 open math problems. The part I liked most: the goal is to help mathematicians, not replace them.</span>
+        </a>
+      </li>
+      <li>
+        <a href="writing/hashicorp-ci-hack.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Hard Day for HashiCorp Team — How Big Is the CI Compromise?</span>
+            <time class="post-date" datetime="2026-12">December 2026</time>
+          </span>
+          <span class="post-excerpt">A hard week for the HashiCorp team, and a reminder for all of us running CI: any workflow that can read a secret can leak it.</span>
+        </a>
+      </li>
+      <li>
+        <a href="writing/four-months-interviewing.html" class="post">
+          <span class="post-head">
+            <span class="post-title">I Had the Right Plan. I Ran Half of It.</span>
+            <time class="post-date" datetime="2026-10">October 2026</time>
+          </span>
+          <span class="post-excerpt">Four take-homes, five technicals, forty rejections, one offer. I had the right study plan and ran half of it, in the wrong order.</span>
+        </a>
+      </li>
+    </ul>
+
+    <a href="writing/index.html" class="more-link">More writing <span aria-hidden="true">→</span></a>
   </section>
 
-  <section>
-    <div class="work-card">
-    <h2 class="impact-heading">Work</h2>
-    <div class="work-list">
-      <div class="work-item">
-        <div class="work-logo work-logo-img">
-          <img src="assets/cloudflare-logo.svg" alt="Cloudflare" />
-        </div>
-        <div class="work-body">
-          <p class="work-company">Cloudflare</p>
-          <div class="work-stints">
-            <div class="work-stint">
-              <p class="work-role">Systems Engineer III</p>
-              <span class="work-dates work-dates-current">2026 - Present</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="work-item">
-        <div class="work-logo work-logo-fill">
-          <img src="assets/home-depot-logo.png" alt="The Home Depot" />
-        </div>
-        <div class="work-body">
-          <p class="work-company">The Home Depot</p>
-          <div class="work-stints">
-            <div class="work-stint">
-              <p class="work-role">Senior Software Engineer</p>
-              <span class="work-dates">2025 - 2026</span>
-            </div>
-            <div class="work-stint">
-              <p class="work-role">Software Engineer I &amp; II</p>
-              <span class="work-dates">2022 - 2025</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="work-item">
-        <div class="work-logo work-logo-fill">
-          <img src="assets/acoustic-ai-logo.jpeg" alt="Acoustic AI" />
-        </div>
-        <div class="work-body">
-          <p class="work-company">Acoustic AI</p>
-          <div class="work-stints">
-            <div class="work-stint">
-              <p class="work-role">Systems Engineer</p>
-              <span class="work-dates">2020</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="work-item">
-        <div class="work-logo work-logo-img">
-          <img src="assets/shadow-soft-logo.png" alt="Shadow Soft" />
-        </div>
-        <div class="work-body">
-          <p class="work-company">Shadow Soft</p>
-          <div class="work-stints">
-            <div class="work-stint">
-              <p class="work-role">DevOps Intern</p>
-              <span class="work-dates">2019 - 2020</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <a href="assets/Austin-Edmonson-CV-EU.pdf" class="work-cv-button" target="_blank" rel="noopener">
-      Download CV
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="16"/><polyline points="6 10 12 16 18 10"/></svg>
-    </a>
-    </div>
-  </section>
+  <footer class="footer">
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="uses.html">Uses</a>
+  </footer>
 </main>
-
-<script>
-  (function() {
-    var toggle = document.getElementById('themeToggle');
-    var html = document.documentElement;
-
-    var navToggle = document.getElementById('navToggle');
-    var siteNav = document.getElementById('siteNav');
-    if (navToggle && siteNav) {
-      navToggle.addEventListener('click', function() {
-        siteNav.classList.toggle('nav-open');
-      });
-    }
-
-    function isDark() {
-      var stored = localStorage.getItem('theme');
-      if (stored) return stored === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-
-    var sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-    var moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-    function updateIcon(dark) {
-      toggle.innerHTML = dark ? moonIcon : sunIcon;
-    }
-
-    var dark = isDark();
-    html.classList.toggle('dark-mode', dark);
-    updateIcon(dark);
-
-    var fadeTimer;
-
-    toggle.addEventListener('click', function() {
-      var next = !html.classList.contains('dark-mode');
-      localStorage.setItem('theme', next ? 'dark' : 'light');
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        html.classList.add('theme-fading');
-        clearTimeout(fadeTimer);
-        fadeTimer = setTimeout(function() { html.classList.remove('theme-fading'); }, 400);
-      }
-      html.classList.toggle('dark-mode', next);
-      updateIcon(next);
-    });
-  })();
-</script>
 
 </body>
 </html>
