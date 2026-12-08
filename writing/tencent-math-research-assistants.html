@@ -600,14 +600,14 @@
         <tr><th scope="row">GPT-5.6 Sol</th><td>49.3%</td><td>$14.30</td><td>19.1%</td><td>79.4%</td></tr>
         <tr><th scope="row">Kimi K3.1 Pro</th><td>31.4%</td><td>$11.31</td><td>14.6%</td><td>89.0%</td></tr>
         <tr><th scope="row">Hy4</th><td>26.4%</td><td>$4.81</td><td>9.5%</td><td>95.7%</td></tr>
-        <tr><th scope="row">Qwen4-Max</th><td>20.7%</td><td>n/a</td><td>45.3%</td><td>77.9%</td></tr>
-        <tr><th scope="row">DeepSeek V4.1 Flash</th><td>20.4%</td><td>n/a</td><td>40.0%</td><td>75.2%</td></tr>
-        <tr><th scope="row">GLM-5.4</th><td>16.1%</td><td>n/a</td><td>45.9%</td><td>79.1%</td></tr>
+        <tr><th scope="row">Qwen4-Max</th><td>20.7%</td><td>$2.79</td><td>45.3%</td><td>77.9%</td></tr>
+        <tr><th scope="row">DeepSeek V4.1 Flash</th><td>20.4%</td><td>$0.42</td><td>40.0%</td><td>75.2%</td></tr>
+        <tr><th scope="row">GLM-5.4</th><td>16.1%</td><td>$7.14</td><td>45.9%</td><td>79.1%</td></tr>
       </tbody>
     </table>
     </div>
 
-    <p><strong>Pass rate</strong> is the single-attempt pass rate (pass@1): how often a model produces a complete, valid proof on one try. <strong>Cost per problem</strong> is the average API cost per run. GPT-6.1 Sol got its 59.3% for $1.55 a run. I didn't have costs for the last three models.</p>
+    <p><strong>Pass rate</strong> is the single-attempt pass rate (pass@1): how often a model produces a complete, valid proof on one try. <strong>Cost per problem</strong> is the average API cost per run. GPT-6.1 Sol got its 59.3% for $1.55 a run.</p>
 
     <p>The last two columns are about hallucination. A model that frequently says "hey, I finished the proof!" while hiding subtle gaps can be harmful. So they measured how often a model is <strong>wrong when it claims a proof</strong> (lower is better), and how often it <strong>admits failure</strong> when it didn't solve the problem (higher is better).</p>
 
