@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Writing — Austin Edmonson</title>
+  <meta name="description" content="Notes on platform engineering, CI/CD, and the systems I've built or broken along the way." />
   <script>
     try {
       var t = localStorage.getItem('theme');
@@ -13,655 +14,498 @@
     } catch (e) {}
   </script>
   <style>
+    /* ---------- Tokens ---------- */
     :root {
       --bg: #FCFCFA;
-      --border: #E3DCC9;
       --ink: #1A1A1A;
       --muted: #7A7461;
-      --tint-rgb: 26, 26, 26;
-    }
+      --border: #E3DCC9;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-mark svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .brand-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-    }
-
-    .brand-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 200;
-    }
-
-    nav a:hover {
-      color: var(--ink);
-    }
-
-    nav a.active {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .theme-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .theme-toggle:hover {
-      color: var(--ink);
-    }
-
-    .theme-toggle svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .nav-toggle {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .nav-toggle svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    @media (max-width: 700px) {
-      .nav-toggle {
-        display: flex;
-      }
-
-      nav {
-        display: none;
-        position: absolute;
-        top: 64px;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        padding: 8px 24px 20px;
-        z-index: 20;
-      }
-
-      nav.nav-open {
-        display: flex;
-      }
-
-      nav a {
-        width: 100%;
-        padding: 12px 0;
-      }
-
-      .header-controls {
-        gap: 12px;
-      }
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
     }
 
     html.dark-mode {
       --bg: #0F0F0E;
-      --border: #2A2824;
       --ink: #EDEBE6;
       --muted: #A39E90;
-      --tint-rgb: 237, 235, 230;
+      --border: #2A2824;
+      --cobalt: #5B8FFF;
       color-scheme: dark;
     }
 
-    .brand-mark path {
-      stroke: var(--bg);
-    }
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
 
-    html.theme-fading,
-    html.theme-fading *,
-    html.theme-fading *::before,
-    html.theme-fading *::after {
-      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
-        box-shadow 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
-    }
-
-    main {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 48px 24px 80px;
-    }
-
-    .page-title {
-      font-size: 40px;
-      font-weight: 700;
-      color: var(--ink);
+    html, body {
       margin: 0;
+      min-height: 100%;
+      background: var(--bg);
     }
 
-    .page-subtext {
-      font-size: 17px;
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
+    }
+
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
+
+    /* ---------- Name ---------- */
+    .name {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
       font-weight: 400;
-      color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+
+    .intro-lead {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .intro-sub { color: var(--muted); }
+
+    .role span { display: block; }
+
+    .role {
       margin: 20px 0 0;
-    }
-
-    .page-layout {
-      margin-top: 48px;
-      display: grid;
-      grid-template-columns: 1fr 320px;
-      gap: 56px;
-      align-items: start;
-    }
-
-    .article-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .article-item {
-      display: block;
-      padding: 24px 16px;
-      margin: 0 -16px;
-      border-radius: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: background-color 0.2s ease;
-    }
-
-    .article-item:hover {
-      background: rgba(var(--tint-rgb), 0.05);
-    }
-
-    .article-date {
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
       color: var(--muted);
+    }
+
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .post-list {
       margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    .article-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 8px 0 0;
-      line-height: 1.35;
-    }
-
-    .article-excerpt {
-      font-size: 16px;
-      color: var(--muted);
-      line-height: 1.65;
-      margin: 12px 0 0;
-    }
-
-    .work-sidebar {
-      position: sticky;
-      top: 88px;
-    }
-
-    .work-heading {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.005em;
-      color: var(--ink);
-      margin: 0 0 16px;
-    }
-
-    .work-card {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-    }
-
-    .work-list {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .work-cv-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 24px;
-      padding: 14px;
-      border-radius: 10px;
-      background: rgba(var(--tint-rgb), 0.05);
-      color: var(--ink);
-      font-size: 15px;
-      font-weight: 600;
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
       text-decoration: none;
     }
 
-    .work-cv-button:hover {
-      background: rgba(var(--tint-rgb), 0.09);
-    }
+    .post-list li:first-child .post { padding-top: 0; }
 
-    .work-cv-button svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    .work-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-    }
-
-    .work-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #FFFFFF;
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .work-logo-img {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-    }
-
-
-
-    .work-logo-img img {
-      width: 26px;
-      height: 26px;
-      object-fit: contain;
-    }
-
-    .work-logo-fill img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    .work-body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .work-company {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      margin: 0 0 8px;
-    }
-
-    .work-stints {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .work-stint {
+    .post-head {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 12px;
+      gap: 24px;
     }
 
-    .work-role {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .work-dates {
-      font-size: 13px;
-      color: var(--muted);
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .work-dates-current {
-      color: var(--ink);
+    .post-title {
+      font-size: 18px;
       font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
     }
 
-    @media (max-width: 480px) {
-      .work-stint {
-        flex-direction: column;
-        gap: 2px;
-      }
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    @media (max-width: 800px) {
-      .page-layout {
-        grid-template-columns: 1fr;
-      }
-
-      .work-sidebar {
-        position: static;
-      }
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
     }
 
-    footer {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 32px 24px 48px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    footer p {
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
       font-size: 13px;
       color: var(--muted);
-      margin: 0;
     }
 
-    .footer-links {
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--button);
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .more-link span { transition: transform 0.2s ease; }
+
+    .more-link:hover,
+    .more-link:focus-visible { background: var(--button-hover); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
       display: flex;
-      gap: 20px;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
     }
 
-    .footer-links a {
-      font-size: 13px;
+    .footer a {
       color: var(--muted);
       text-decoration: none;
+      transition: color 0.2s ease;
     }
 
-    .footer-links a:hover {
-      color: var(--ink);
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Writing index ---------- */
+    a.name { text-decoration: none; }
+
+    .topic-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .topic-tabs::-webkit-scrollbar { display: none; }
+
+    .topic-tab {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .topic-tab:hover { color: var(--cobalt); border-color: var(--cobalt); }
+
+    .topic-tab:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    .topic-tab[aria-pressed="true"] {
+      border-color: var(--cobalt);
+      background: var(--cobalt);
+      color: var(--bg);
+    }
+
+    .topic-count {
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .post-list li[hidden] { display: none; }
+
+    .count {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .rule, .writing { animation: rise 0.6s var(--ease-out) both; }
+      .role { animation-delay: 0.05s; }
+      .rule { animation-delay: 0.1s; }
+      .work { animation-delay: 0.2s; }
+      .writing { animation-delay: 0.3s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-mark">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M15 3 9 21" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="brand-divider"></div>
-    <a href="../index.html" class="brand-name">Austin Edmonson</a>
-  </div>
-
-  <div class="header-controls">
-    <nav id="siteNav">
-    <a href="index.html" class="active">Articles</a>
-    <a href="../about.html">About</a>
-    <a href="../projects/index.html">Projects</a>
-    <a href="../uses.html">Uses</a>
+<main class="page">
+  <header class="masthead">
+    <a href="../index.html" class="name">Austin Edmonson</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../about.html">About</a>
+      <a href="../projects/index.html">Projects</a>
     </nav>
+  </header>
 
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-      </svg>
-    </button>
+  <h1 class="intro">
+    <span class="intro-lead">Writing.</span>
+    <span class="intro-sub">Notes on platform engineering, CI/CD, and the systems I've built or broken along the way.</span>
+  </h1>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-  </div>
-</header>
+  <hr class="rule" />
 
-<main>
-  <h1 class="page-title">Writing</h1>
-  <p class="page-subtext">Notes on platform engineering, CI/CD, and the systems I've built or broken along the way.</p>
-
-  <div class="page-layout">
-    <div class="article-list">
-      <a href="hashicorp-ci-hack.html" class="article-item">
-        <p class="article-date">December 2026</p>
-        <h2 class="article-title">Hard Day for HashiCorp Team — How Big Is the CI Compromise?</h2>
-        <p class="article-excerpt">A hard week for the HashiCorp team, and a reminder for all of us running CI: any workflow that can read a secret can leak it.</p>
-      </a>
-
-      <a href="four-months-interviewing.html" class="article-item">
-        <p class="article-date">October 2026</p>
-        <h2 class="article-title">I Had the Right Plan. I Ran Half of It.</h2>
-        <p class="article-excerpt">Four take-homes, five technicals, forty rejections, one offer. I had the right study plan and ran half of it, in the wrong order.</p>
-      </a>
-
-      <a href="hexagonal-architecture-didnt-fit.html" class="article-item">
-        <p class="article-date">July 2026</p>
-        <h2 class="article-title">Why Hexagonal Architecture Didn't Fit My Enterprise Reality</h2>
-        <p class="article-excerpt">Hexagonal, Clean, DDD: the vocabulary assumes one team owns every layer. When ten teams own ten layers, the pressure is different, and nobody's named it yet.</p>
-      </a>
-
-      <a href="partida-technical-breakdown.html" class="article-item">
-        <p class="article-date">July 2026</p>
-        <h2 class="article-title">Building Partida: A Technical Breakdown</h2>
-        <p class="article-excerpt">Real bugs, real code, real numbers: the split Base import, the Alembic surprise, the enum-as-primary-key that broke at scale.</p>
-      </a>
-
-      <a href="overengineering-operational-exhaustion.html" class="article-item">
-        <p class="article-date">May 2026</p>
-        <h2 class="article-title">We Were Overengineering Ourselves Into Operational Exhaustion</h2>
-        <p class="article-excerpt">What happens when a small team inherits infrastructure patterns built for a platform org three times its size.</p>
-      </a>
-
-      <a href="cicd-same-image.html" class="article-item">
-        <p class="article-date">May 2026</p>
-        <h2 class="article-title">We Stopped Trusting Deployments Until We Fixed This</h2>
-        <p class="article-excerpt">Nothing destroys trust in deployments faster than realizing staging and production were never actually running the same thing.</p>
-      </a>
-
-      <a href="llm-non-determinism.html" class="article-item">
-        <p class="article-date">June 2026</p>
-        <h2 class="article-title">LLMs and Non-Determinism in Engineering</h2>
-        <p class="article-excerpt">The same tool gave me a subtle production bug and a clean simplification in the same week. The LLM suggests. You decide. And you verify.</p>
-      </a>
+  <section class="section writing" aria-labelledby="writing-label">
+    <h2 class="section-label" id="writing-label">Topics</h2>
+    <div class="topic-tabs" role="group" aria-label="Filter posts by topic">
+      <button type="button" class="topic-tab" data-filter="all" aria-pressed="true">All<span class="topic-count">8</span></button>
+      <button type="button" class="topic-tab" data-filter="platform" aria-pressed="false">Platform & CI/CD<span class="topic-count">3</span></button>
+      <button type="button" class="topic-tab" data-filter="ai" aria-pressed="false">AI<span class="topic-count">2</span></button>
+      <button type="button" class="topic-tab" data-filter="architecture" aria-pressed="false">Architecture<span class="topic-count">2</span></button>
+      <button type="button" class="topic-tab" data-filter="career" aria-pressed="false">Career<span class="topic-count">1</span></button>
     </div>
+    <p class="count" id="post-count" aria-live="polite">8 posts, newest first</p>
 
-    <div class="work-sidebar">
-      <div class="work-card">
-        <h2 class="work-heading">Work</h2>
-        <div class="work-list">
-          <div class="work-item">
-            <div class="work-logo work-logo-img">
-              <img src="../assets/cloudflare-logo.svg" alt="Cloudflare" />
-            </div>
-            <div class="work-body">
-              <p class="work-company">Cloudflare</p>
-              <div class="work-stints">
-                <div class="work-stint">
-                  <p class="work-role">Systems Engineer III</p>
-                  <span class="work-dates work-dates-current">2026 - Present</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="work-item">
-            <div class="work-logo work-logo-fill">
-              <img src="../assets/home-depot-logo.png" alt="The Home Depot" />
-            </div>
-            <div class="work-body">
-              <p class="work-company">The Home Depot</p>
-              <div class="work-stints">
-                <div class="work-stint">
-                  <p class="work-role">Senior Software Engineer</p>
-                  <span class="work-dates">2025 - 2026</span>
-                </div>
-                <div class="work-stint">
-                  <p class="work-role">Software Engineer I &amp; II</p>
-                  <span class="work-dates">2022 - 2025</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="work-item">
-            <div class="work-logo work-logo-fill">
-              <img src="../assets/acoustic-ai-logo.jpeg" alt="Acoustic AI" />
-            </div>
-            <div class="work-body">
-              <p class="work-company">Acoustic AI</p>
-              <div class="work-stints">
-                <div class="work-stint">
-                  <p class="work-role">Systems Engineer</p>
-                  <span class="work-dates">2020</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="work-item">
-            <div class="work-logo work-logo-img">
-              <img src="../assets/shadow-soft-logo.png" alt="Shadow Soft" />
-            </div>
-            <div class="work-body">
-              <p class="work-company">Shadow Soft</p>
-              <div class="work-stints">
-                <div class="work-stint">
-                  <p class="work-role">DevOps Intern</p>
-                  <span class="work-dates">2019 - 2020</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <a href="../assets/Austin-Edmonson-CV-EU.pdf" class="work-cv-button" target="_blank" rel="noopener">
-          Download CV
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="16"/><polyline points="6 10 12 16 18 10"/></svg>
+    <ul class="post-list">
+      <li data-topic="ai">
+        <a href="tencent-math-research-assistants.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Tencent Wants Open Models to Help Mathematicians, Not Replace Them</span>
+            <time class="post-date" datetime="2026-12">December 2026</time>
+          </span>
+          <span class="post-excerpt">Tencent tested seven models on 140 open math problems. The part I liked most: the goal is to help mathematicians, not replace them.</span>
         </a>
-      </div>
-    </div>
-  </div>
+      </li>
+      <li data-topic="platform">
+        <a href="hashicorp-ci-hack.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Hard Day for HashiCorp Team — How Big Is the CI Compromise?</span>
+            <time class="post-date" datetime="2026-12">December 2026</time>
+          </span>
+          <span class="post-excerpt">A hard week for the HashiCorp team, and a reminder for all of us running CI: any workflow that can read a secret can leak it.</span>
+        </a>
+      </li>
+      <li data-topic="career">
+        <a href="four-months-interviewing.html" class="post">
+          <span class="post-head">
+            <span class="post-title">I Had the Right Plan. I Ran Half of It.</span>
+            <time class="post-date" datetime="2026-10">October 2026</time>
+          </span>
+          <span class="post-excerpt">Four take-homes, five technicals, forty rejections, one offer. I had the right study plan and ran half of it, in the wrong order.</span>
+        </a>
+      </li>
+      <li data-topic="architecture">
+        <a href="hexagonal-architecture-didnt-fit.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Why Hexagonal Architecture Didn't Fit My Enterprise Reality</span>
+            <time class="post-date" datetime="2026-07">July 2026</time>
+          </span>
+          <span class="post-excerpt">Hexagonal, Clean, DDD: the vocabulary assumes one team owns every layer. When ten teams own ten layers, the pressure is different, and nobody's named it yet.</span>
+        </a>
+      </li>
+      <li data-topic="architecture">
+        <a href="partida-technical-breakdown.html" class="post">
+          <span class="post-head">
+            <span class="post-title">Building Partida: A Technical Breakdown</span>
+            <time class="post-date" datetime="2026-07">July 2026</time>
+          </span>
+          <span class="post-excerpt">Real bugs, real code, real numbers: the split Base import, the Alembic surprise, the enum-as-primary-key that broke at scale.</span>
+        </a>
+      </li>
+      <li data-topic="ai">
+        <a href="llm-non-determinism.html" class="post">
+          <span class="post-head">
+            <span class="post-title">LLMs and Non-Determinism in Engineering</span>
+            <time class="post-date" datetime="2026-06">June 2026</time>
+          </span>
+          <span class="post-excerpt">The same tool gave me a subtle production bug and a clean simplification in the same week. The LLM suggests. You decide. And you verify.</span>
+        </a>
+      </li>
+      <li data-topic="platform">
+        <a href="overengineering-operational-exhaustion.html" class="post">
+          <span class="post-head">
+            <span class="post-title">We Were Overengineering Ourselves Into Operational Exhaustion</span>
+            <time class="post-date" datetime="2026-05">May 2026</time>
+          </span>
+          <span class="post-excerpt">What happens when a small team inherits infrastructure patterns built for a platform org three times its size.</span>
+        </a>
+      </li>
+      <li data-topic="platform">
+        <a href="cicd-same-image.html" class="post">
+          <span class="post-head">
+            <span class="post-title">We Stopped Trusting Deployments Until We Fixed This</span>
+            <time class="post-date" datetime="2026-05">May 2026</time>
+          </span>
+          <span class="post-excerpt">Nothing destroys trust in deployments faster than realizing staging and production were never actually running the same thing.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <a href="../index.html">Home</a>
+    <a href="../uses.html">Uses</a>
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener">LinkedIn</a>
+  </footer>
 </main>
 
-<footer>
-  <p>© 2026 Austin Edmonson. All rights reserved.</p>
-  <div class="footer-links">
-    <a href="../index.html">Home</a>
-    <a href="index.html">Articles</a>
-    <a href="../about.html">About</a>
-    <a href="../projects/index.html">Projects</a>
-    <a href="../uses.html">Uses</a>
-  </div>
-</footer>
-
 <script>
-  (function() {
-    var toggle = document.getElementById('themeToggle');
-    var html = document.documentElement;
+  (function () {
+    var tabs = document.querySelectorAll('.topic-tab');
+    var items = document.querySelectorAll('.post-list li[data-topic]');
+    var count = document.getElementById('post-count');
+    var labels = {};
+    tabs.forEach(function (t) { labels[t.dataset.filter] = t.firstChild.textContent; });
 
-    var navToggle = document.getElementById('navToggle');
-    var siteNav = document.getElementById('siteNav');
-    if (navToggle && siteNav) {
-      navToggle.addEventListener('click', function() {
-        siteNav.classList.toggle('nav-open');
+    function apply(filter) {
+      if (!labels[filter]) filter = 'all';
+      var shown = 0, first = true;
+      items.forEach(function (li) {
+        var match = filter === 'all' || li.dataset.topic === filter;
+        li.hidden = !match;
+        if (match) {
+          shown++;
+          // Keep the first visible row flush with the top of the list.
+          li.querySelector('.post').style.paddingTop = first ? '0' : '';
+          first = false;
+        }
       });
+      tabs.forEach(function (t) { t.setAttribute('aria-pressed', String(t.dataset.filter === filter)); });
+      var noun = shown === 1 ? 'post' : 'posts';
+      count.textContent = filter === 'all'
+        ? shown + ' ' + noun + ', newest first'
+        : shown + ' ' + noun + ' in ' + labels[filter] + ', newest first';
     }
 
-    function isDark() {
-      var stored = localStorage.getItem('theme');
-      if (stored) return stored === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-
-    var sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-    var moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-    function updateIcon(dark) {
-      toggle.innerHTML = dark ? moonIcon : sunIcon;
-    }
-
-    var dark = isDark();
-    html.classList.toggle('dark-mode', dark);
-    updateIcon(dark);
-
-    var fadeTimer;
-
-    toggle.addEventListener('click', function() {
-      var next = !html.classList.contains('dark-mode');
-      localStorage.setItem('theme', next ? 'dark' : 'light');
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        html.classList.add('theme-fading');
-        clearTimeout(fadeTimer);
-        fadeTimer = setTimeout(function() { html.classList.remove('theme-fading'); }, 400);
-      }
-      html.classList.toggle('dark-mode', next);
-      updateIcon(next);
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var f = t.dataset.filter;
+        history.replaceState(null, '', f === 'all' ? location.pathname : '#' + f);
+        apply(f);
+      });
     });
+
+    apply(location.hash.slice(1) || 'all');
   })();
 </script>
 

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found — Austin Edmonson</title>
+  <meta name="description" content="This page doesn't exist." />
+  <meta name="robots" content="noindex" />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark-mode');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --bg: #FCFCFA;
+      --ink: #1A1A1A;
+      --muted: #7A7461;
+      --border: #E3DCC9;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
+    }
+
+    html.dark-mode {
+      --bg: #0F0F0E;
+      --ink: #EDEBE6;
+      --muted: #A39E90;
+      --border: #2A2824;
+      --cobalt: #5B8FFF;
+      color-scheme: dark;
+    }
+
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
+    }
+
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
+
+    /* ---------- Name ---------- */
+    .name {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+
+    .intro-lead {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .intro-sub { color: var(--muted); }
+
+    .role span { display: block; }
+
+    /* Cloudflare mark as an orange outline, hollow center. */
+    .role-logo {
+      display: inline-block;
+      width: 1.9em;
+      height: 1.15em;
+      margin-left: 0.45em;
+      vertical-align: -0.2em;
+      fill: none;
+      stroke: #F6821F;
+      stroke-width: 0.9;
+      stroke-linejoin: round;
+      overflow: visible;
+    }
+
+    .role {
+      margin: 20px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .post-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .post-list li:first-child .post { padding-top: 0; }
+
+    .post-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
+    }
+
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    /* Secondary action: outline in the Courier + cobalt system, fills on hover. */
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--cobalt);
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .more-link span { transition: transform 0.2s var(--ease-out); }
+
+    .more-link:hover,
+    .more-link:focus-visible {
+      background: var(--cobalt);
+      color: var(--bg);
+    }
+
+    .more-link:active { transform: translateY(1px); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- 404 ---------- */
+    a.name { text-decoration: none; }
+
+    .code {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cobalt);
+    }
+
+    .page > .code + .intro { margin-top: 12px; }
+
+    .error-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+    }
+
+    .error-links .more-link { margin-top: 0; }
+
+    .error-links .text-link {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .error-links .text-link:hover,
+    .error-links .text-link:focus-visible { color: var(--cobalt); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .rule, .error-links { animation: rise 0.6s var(--ease-out) both; }
+      .rule { animation-delay: 0.1s; }
+      .error-links { animation-delay: 0.2s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<main class="page">
+  <header class="masthead">
+    <a href="/" class="name">Austin Edmonson</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/about.html">About</a>
+      <a href="/projects/">Projects</a>
+    </nav>
+  </header>
+
+  <p class="code">404</p>
+
+  <h1 class="intro">
+    <span class="intro-lead">Page not found.</span>
+    <span class="intro-sub">This page doesn't exist, or it moved. The link might be old or mistyped.</span>
+  </h1>
+
+  <hr class="rule" />
+
+  <nav class="error-links" aria-label="Where to go next">
+    <a href="/" class="more-link">Back home <span aria-hidden="true">→</span></a>
+    <a href="/writing/" class="text-link">Writing</a>
+    <a href="/projects/" class="text-link">Projects</a>
+    <a href="/about.html" class="text-link">About</a>
+  </nav>
+
+  <footer class="footer">
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="/uses.html">Uses</a>
+  </footer>
+</main>
+
+</body>
+</html>
