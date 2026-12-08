@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Projects — Austin Edmonson</title>
+  <meta name="description" content="Things Austin Edmonson has built, plus open source contributions along the way." />
   <script>
     try {
       var t = localStorage.getItem('theme');
@@ -13,537 +14,488 @@
     } catch (e) {}
   </script>
   <style>
+    /* ---------- Tokens ---------- */
     :root {
       --bg: #FCFCFA;
-      --border: #E3DCC9;
       --ink: #1A1A1A;
       --muted: #7A7461;
-      --tint-rgb: 26, 26, 26;
-    }
+      --border: #E3DCC9;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
 
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-      padding: 0 24px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-mark svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .brand-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-    }
-
-    .brand-name {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 200;
-    }
-
-    nav a:hover {
-      color: var(--ink);
-    }
-
-    nav a.active {
-      color: var(--ink);
-      font-weight: 600;
-    }
-
-    .theme-toggle {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .theme-toggle:hover {
-      color: var(--ink);
-    }
-
-    .theme-toggle svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .nav-toggle {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border: none;
-      background: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .nav-toggle svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    @media (max-width: 700px) {
-      .nav-toggle {
-        display: flex;
-      }
-
-      nav {
-        display: none;
-        position: absolute;
-        top: 64px;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        padding: 8px 24px 20px;
-        z-index: 20;
-      }
-
-      nav.nav-open {
-        display: flex;
-      }
-
-      nav a {
-        width: 100%;
-        padding: 12px 0;
-      }
-
-      .header-controls {
-        gap: 12px;
-      }
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
     }
 
     html.dark-mode {
       --bg: #0F0F0E;
-      --border: #2A2824;
       --ink: #EDEBE6;
       --muted: #A39E90;
-      --tint-rgb: 237, 235, 230;
+      --border: #2A2824;
+      --cobalt: #5B8FFF;
       color-scheme: dark;
     }
 
-    .brand-mark path {
-      stroke: var(--bg);
-    }
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
 
-    html.theme-fading,
-    html.theme-fading *,
-    html.theme-fading *::before,
-    html.theme-fading *::after {
-      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
-        box-shadow 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
-    }
-
-    main {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 48px 24px 80px;
-    }
-
-    .page-title {
-      font-size: 40px;
-      font-weight: 700;
-      color: var(--ink);
+    html, body {
       margin: 0;
+      min-height: 100%;
+      background: var(--bg);
     }
 
-    .page-subtext {
-      font-size: 17px;
-      font-weight: 400;
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 20px 0 0;
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
     }
 
-    section {
-      margin-top: 48px;
-    }
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
 
-    .projects-heading {
+    /* ---------- Name ---------- */
+    .name {
+      margin: 0;
+      font-family: var(--font-mono);
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: -0.005em;
-      color: var(--ink);
-      margin: 0 0 16px;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
     }
 
-    .oss-list {
+    .masthead {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
     }
 
-    .oss-row {
-      position: relative;
+    .site-nav {
       display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      padding: 24px 40px 24px 16px;
-      margin: 0 -16px;
-      border-radius: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: background-color 0.2s ease;
-    }
-
-    .oss-row:hover {
-      background: rgba(var(--tint-rgb), 0.05);
-    }
-
-    .oss-external {
-      position: absolute;
-      top: 24px;
-      right: 16px;
-      color: var(--muted);
+      gap: 20px;
+      font-family: var(--font-mono);
       font-size: 14px;
+    }
+
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
       transition: color 0.2s ease;
     }
 
-    .oss-row:hover .oss-external {
-      color: #EC4899;
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a[aria-current="page"] { color: var(--ink); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
     }
 
-    .oss-repo-img {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      display: block;
-      object-fit: cover;
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
     }
 
-    .oss-body {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    .oss-title {
-      font-size: 17px;
+    .intro-lead {
       font-weight: 700;
       color: var(--ink);
-      margin: 0;
-      line-height: 1.4;
     }
 
-    .oss-desc {
-      font-size: 15px;
-      color: var(--muted);
-      line-height: 1.6;
-      margin: 8px 0 0;
-    }
+    .intro-sub { color: var(--muted); }
 
-    .oss-desc code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.9em;
-      background: rgba(var(--tint-rgb), 0.06);
-      padding: 0.1em 0.35em;
-      border-radius: 4px;
-      color: var(--ink);
-    }
+    .role span { display: block; }
 
-    .oss-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .oss-repo-name {
-      font-size: 13px;
+    .role {
+      margin: 20px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
       color: var(--muted);
     }
 
-    .oss-status {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--muted);
-      white-space: nowrap;
+      color: var(--cobalt);
     }
 
-    footer {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 32px 24px 48px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    footer p {
-      font-size: 13px;
-      color: var(--muted);
+    .post-list {
       margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
-    .footer-links {
-      display: flex;
-      gap: 20px;
-    }
-
-    .footer-links a {
-      font-size: 13px;
-      color: var(--muted);
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
       text-decoration: none;
     }
 
-    .footer-links a:hover {
+    .post-list li:first-child .post { padding-top: 0; }
+
+    .post-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
       color: var(--ink);
+      transition: color 0.2s ease;
+    }
+
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--button);
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .more-link span { transition: transform 0.2s ease; }
+
+    .more-link:hover,
+    .more-link:focus-visible { background: var(--button-hover); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Projects ---------- */
+    a.name { text-decoration: none; }
+
+    .row {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .post-list li:first-child .row { padding-top: 0; }
+
+    .logo {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--border);
+    }
+
+    /* Brand icon on its own dark tile instead of a photo avatar. */
+    .logo-icon {
+      padding: 9px;
+      object-fit: contain;
+      background: #121212;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .row-body { min-width: 0; }
+
+    .row-title {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
+    }
+
+    .row-title code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      font-weight: 600;
+    }
+
+    .ext {
+      font-size: 0.8em;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .row-meta {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .row-desc {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .row-desc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+
+    .row:hover .row-title,
+    .row:focus-visible .row-title,
+    .row:hover .ext,
+    .row:focus-visible .ext { color: var(--cobalt); }
+
+    .row:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .status { color: var(--cobalt); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .rule, .section { animation: rise 0.6s var(--ease-out) both; }
+      .rule { animation-delay: 0.1s; }
+      .section { animation-delay: 0.2s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <div class="brand-mark">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M15 3 9 21" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-      </svg>
-    </div>
-    <div class="brand-divider"></div>
-    <a href="../index.html" class="brand-name">Austin Edmonson</a>
-  </div>
-
-  <div class="header-controls">
-    <nav id="siteNav">
-    <a href="../writing/index.html">Articles</a>
-    <a href="../about.html">About</a>
-    <a href="index.html" class="active">Projects</a>
-    <a href="../uses.html">Uses</a>
+<main class="page">
+  <header class="masthead">
+    <a href="../index.html" class="name">Austin Edmonson</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../about.html">About</a>
+      <a href="index.html" aria-current="page">Projects</a>
     </nav>
+  </header>
 
-    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-      </svg>
-    </button>
+  <h1 class="intro">
+    <span class="intro-lead">Projects.</span>
+    <span class="intro-sub">Things I've built, plus open source contributions along the way.</span>
+  </h1>
 
-    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-  </div>
-</header>
+  <hr class="rule" />
 
-<main>
-  <h1 class="page-title">Projects</h1>
-  <p class="page-subtext">Things I've built, plus open source contributions along the way.</p>
-
-  <section>
-    <h2 class="projects-heading">Repos</h2>
-    <div class="oss-list">
-      <a href="https://github.com/ausbernard/Vigia" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-        <img src="../assets/vigia-cover.jpg" alt="Vigia" class="oss-repo-img" />
-        <div class="oss-body">
-          <p class="oss-title">Vigia</p>
-          <p class="oss-desc">A read-only service that proxies the Railway API, reshapes deployment data, and surfaces project health across a workspace in a clean dashboard. FastAPI backend, React + Vite frontend.</p>
-          <div class="oss-meta">
-            <span class="oss-repo-name">ausbernard/Vigia</span>
-            <span class="oss-status">FastAPI · React</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="https://github.com/ausbernard/python-ci-pavedroad" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-        <img src="../assets/python-ci-pavedroad-cover.jpg" alt="python-ci-pavedroad" class="oss-repo-img" />
-        <div class="oss-body">
-          <p class="oss-title">python-ci-pavedroad</p>
-          <p class="oss-desc">A reusable, production-ready CI/CD pipeline template for Python projects: GitHub Actions, Docker, pytest, and ruff wired up so new services start with testing and deployment already solved.</p>
-          <div class="oss-meta">
-            <span class="oss-repo-name">ausbernard/python-ci-pavedroad</span>
-            <span class="oss-status">Python · Docker</span>
-          </div>
-        </div>
-      </a>
-
-      <a href="https://github.com/ausbernard/Cairn" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-        <img src="../assets/cairn-cover.jpg" alt="Cairn" class="oss-repo-img" />
-        <div class="oss-body">
-          <p class="oss-title">Cairn</p>
-          <p class="oss-desc">A Rust CLI for people with no free time. Capture ideas, use Claude to break them into 45-minute sessions with clear done-when criteria, and get learning tasks scheduled automatically when you're stuck instead of grinding on a blocker.</p>
-          <div class="oss-meta">
-            <span class="oss-repo-name">ausbernard/Cairn</span>
-            <span class="oss-status">Rust · SQLite</span>
-          </div>
-        </div>
-      </a>
-    </div>
+  <section class="section" aria-labelledby="projects-label">
+    <h2 class="section-label" id="projects-label">Projects</h2>
+    <ul class="post-list">
+      <li>
+        <a href="https://github.com/ausbernard/python-ci-pavedroad" class="row" target="_blank" rel="noopener">
+          <img src="../assets/python-ci-pavedroad-cover.jpg" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title">python-ci-pavedroad&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">Python · Docker · GitHub Actions</span>
+            <span class="row-desc">A production-ready CI/CD template for Python. GitHub Actions, Docker, pytest, and ruff are wired up, so new services start with testing and deployment already solved.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/ausbernard/Cairn" class="row" target="_blank" rel="noopener">
+          <img src="../assets/cairn-cover.jpg" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title">Cairn&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">Rust · SQLite</span>
+            <span class="row-desc">A CLI for people with no free time. Claude breaks ideas into 45-minute sessions with clear done-when criteria, and schedules learning tasks when you're stuck.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/ausbernard/Vigia" class="row" target="_blank" rel="noopener">
+          <img src="../assets/vigia-cover.jpg" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title">Vigia&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">FastAPI · React</span>
+            <span class="row-desc">A read-only dashboard over the Railway API that reshapes deployment data and surfaces project health across a workspace.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="../writing/partida-technical-breakdown.html" class="row">
+          <img src="../assets/partida-technical-breakdown-hero.jpg" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title">Partida&nbsp;<span class="ext" aria-hidden="true">→</span></span>
+            <span class="row-meta">FastAPI · SQLAlchemy · PostgreSQL</span>
+            <span class="row-desc">Built end to end to run the full loop: design, build, ship, see what breaks. The write-up covers the real bugs, from the split Base import to the enum-as-primary-key that broke at scale.</span>
+          </span>
+        </a>
+      </li>
+    </ul>
   </section>
 
-  <section>
-    <h2 class="projects-heading">Open Source Contributions</h2>
-    <div class="oss-list">
-      <a href="https://github.com/spotify/confidence-sdk-python/issues/114" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-      <img src="https://github.com/spotify.png?size=80" alt="spotify" class="oss-repo-img" />
-      <div class="oss-body">
-        <p class="oss-title">Found shared mutable class-level context causing instance data leakage</p>
-        <p class="oss-desc">All <code>Confidence</code> instances shared the same class-level <code>context</code> dict: setting context on one silently contaminated all others. Identified the root cause, proposed moving initialization to <code>__init__</code>, and flagged a secondary risk with a shared <code>httpx.AsyncClient</code>.</p>
-        <div class="oss-meta">
-          <span class="oss-repo-name">spotify/confidence-sdk-python</span>
-          <span class="oss-status">Closed</span>
-        </div>
-      </div>
-    </a>
-
-    <a href="https://github.com/gocardless/gocardless-pro-python/issues/129" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-      <img src="https://github.com/gocardless.png?size=80" alt="gocardless" class="oss-repo-img" />
-      <div class="oss-body">
-        <p class="oss-title">Fixed rate_limit returning a dict instead of a RateLimit object</p>
-        <p class="oss-desc">The public <code>Client.rate_limit</code> property broke documented attribute access (<code>.limit</code>, <code>.remaining</code>, <code>.reset</code>). Identified the gap between the internal API layer and the public interface, wrote a failing test, and submitted the fix.</p>
-        <div class="oss-meta">
-          <span class="oss-repo-name">gocardless/gocardless-pro-python</span>
-          <span class="oss-status">Closed</span>
-        </div>
-      </div>
-    </a>
-
-    <a href="https://github.com/gocardless/gocardless-pro-python/issues/130" target="_blank" rel="noopener" class="oss-row">
-        <span class="oss-external" aria-hidden="true">↗</span>
-      <img src="https://github.com/gocardless.png?size=80" alt="gocardless" class="oss-repo-img" />
-      <div class="oss-body">
-        <p class="oss-title">Added direct unit tests for the Paginator class</p>
-        <p class="oss-desc">The <code>Paginator</code> class powers every <code>.all()</code> call in the library but had zero direct coverage. Added 7 isolated unit tests with <code>unittest.mock</code> covering multi-page traversal, cursor logic, parameter passing, empty responses, and mutation safety.</p>
-        <div class="oss-meta">
-          <span class="oss-repo-name">gocardless/gocardless-pro-python</span>
-          <span class="oss-status">Closed</span>
-        </div>
-      </div>
-    </a>
-    </div>
+  <section class="section" aria-labelledby="oss-label">
+    <h2 class="section-label" id="oss-label">Open source</h2>
+    <ul class="post-list">
+      <li>
+        <a href="https://github.com/spotify/confidence-sdk-python/issues/114" class="row" target="_blank" rel="noopener">
+          <img src="../assets/spotify-icon.svg" alt="" class="logo logo-icon" />
+          <span class="row-body">
+            <span class="row-title">Shared class-level context leaked data between instances&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">spotify/confidence-sdk-python · <span class="status">Fixed upstream</span></span>
+            <span class="row-desc">Every <code>Confidence</code> instance shared one class-level context dict, so setting context on one silently changed the others. Traced the root cause, proposed moving initialization into <code>__init__</code>, and flagged a second risk in a shared <code>httpx.AsyncClient</code>.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/gocardless/gocardless-pro-python/issues/129" class="row" target="_blank" rel="noopener">
+          <img src="https://github.com/gocardless.png?size=88" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title"><code>Client.rate_limit</code> returned a dict, not a <code>RateLimit</code>&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">gocardless/gocardless-pro-python · <span class="status">Resolved</span></span>
+            <span class="row-desc">The public property broke documented attribute access (<code>.limit</code>, <code>.remaining</code>, <code>.reset</code>). Traced the gap between the internal API layer and the public interface and wrote a failing test to prove it.</span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/gocardless/gocardless-pro-python/issues/130" class="row" target="_blank" rel="noopener">
+          <img src="https://github.com/gocardless.png?size=88" alt="" class="logo" />
+          <span class="row-body">
+            <span class="row-title">The Paginator had no direct test coverage&nbsp;<span class="ext" aria-hidden="true">↗</span></span>
+            <span class="row-meta">gocardless/gocardless-pro-python · <span class="status">Resolved</span></span>
+            <span class="row-desc">The class behind every <code>.all()</code> call had zero direct tests. Wrote 7 isolated unit tests with <code>unittest.mock</code> covering multi-page traversal, cursors, parameters, empty responses, and mutation safety.</span>
+          </span>
+        </a>
+      </li>
+    </ul>
   </section>
-</main>
 
-<footer>
-  <p>© 2026 Austin Edmonson. All rights reserved.</p>
-  <div class="footer-links">
+  <footer class="footer">
     <a href="../index.html">Home</a>
-    <a href="../writing/index.html">Articles</a>
-    <a href="../about.html">About</a>
-    <a href="index.html">Projects</a>
+    <a href="../writing/index.html">Writing</a>
     <a href="../uses.html">Uses</a>
-  </div>
-</footer>
-
-<script>
-  (function() {
-    var toggle = document.getElementById('themeToggle');
-    var html = document.documentElement;
-
-    var navToggle = document.getElementById('navToggle');
-    var siteNav = document.getElementById('siteNav');
-    if (navToggle && siteNav) {
-      navToggle.addEventListener('click', function() {
-        siteNav.classList.toggle('nav-open');
-      });
-    }
-
-    function isDark() {
-      var stored = localStorage.getItem('theme');
-      if (stored) return stored === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    }
-
-    var sunIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
-    var moonIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-
-    function updateIcon(dark) {
-      toggle.innerHTML = dark ? moonIcon : sunIcon;
-    }
-
-    var dark = isDark();
-    html.classList.toggle('dark-mode', dark);
-    updateIcon(dark);
-
-    var fadeTimer;
-
-    toggle.addEventListener('click', function() {
-      var next = !html.classList.contains('dark-mode');
-      localStorage.setItem('theme', next ? 'dark' : 'light');
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        html.classList.add('theme-fading');
-        clearTimeout(fadeTimer);
-        fadeTimer = setTimeout(function() { html.classList.remove('theme-fading'); }, 400);
-      }
-      html.classList.toggle('dark-mode', next);
-      updateIcon(next);
-    });
-  })();
-</script>
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</main>
 
 </body>
 </html>
