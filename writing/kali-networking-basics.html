@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setting Up Kali and Relearning the Network Basics — Austin Edmonson</title>
+  <meta name="description" content="Notes from setting up a Kali VM before I start at a security company: checking the machine, finding the attack surface, and relearning routes and subnets." />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark-mode');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --bg: #FCFCFA;
+      --ink: #1A1A1A;
+      --muted: #7A7461;
+      --border: #E3DCC9;
+      --body: #3D3A33;
+      --tint-rgb: 26, 26, 26;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
+    }
+
+    html.dark-mode {
+      --bg: #0F0F0E;
+      --ink: #EDEBE6;
+      --muted: #A39E90;
+      --border: #2A2824;
+      --body: #CFCBC2;
+      --tint-rgb: 237, 235, 230;
+      --cobalt: #5B8FFF;
+      color-scheme: dark;
+    }
+
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
+    }
+
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
+
+    /* ---------- Name ---------- */
+    .name {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+
+    .intro-lead {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .intro-sub { color: var(--muted); }
+
+    .role span { display: block; }
+
+    .role {
+      margin: 20px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .post-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .post-list li:first-child .post { padding-top: 0; }
+
+    .post-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
+    }
+
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    /* Secondary action: outline in the Courier + cobalt system, fills on hover. */
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--cobalt);
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .more-link span { transition: transform 0.2s var(--ease-out); }
+
+    .more-link:hover,
+    .more-link:focus-visible {
+      background: var(--cobalt);
+      color: var(--bg);
+    }
+
+    .more-link:active { transform: translateY(1px); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Article ---------- */
+    a.name { text-decoration: none; }
+
+    .page > * { max-width: 680px; }
+    .page > article > * { max-width: 680px; }
+    .page > .masthead { max-width: none; }
+
+    .back {
+      display: inline-block;
+      margin-top: clamp(40px, 8vh, 80px);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .back:hover, .back:focus-visible { color: var(--cobalt); }
+
+    .back:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    .article-title {
+      margin: 20px 0 0;
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .article-meta {
+      margin: 16px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .article-hero {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 340px;
+      object-fit: cover;
+      margin-top: 32px;
+      border-radius: 12px;
+    }
+
+    .article-hero-full { max-height: none; }
+
+    .article-hero-outlined { border: 2px solid var(--cobalt); }
+
+    .article-caption {
+      margin: 10px 0 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .article-body {
+      max-width: 640px;
+      margin-top: 40px;
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--body);
+    }
+
+    .article-body > :first-child { margin-top: 0; }
+
+    .article-body p { margin: 0 0 22px; }
+
+    .article-body h2 {
+      margin: 48px 0 14px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .article-body h3 {
+      margin: 32px 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .article-body strong { font-weight: 650; color: var(--ink); }
+
+    .article-body a {
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .article-body a:hover { text-decoration-thickness: 2px; }
+
+    .article-body a:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Footnote markers: no extra line height, easy to tap. */
+    .article-body sup {
+      line-height: 0;
+      font-size: 0.7em;
+      vertical-align: super;
+    }
+
+    .article-body sup a {
+      padding: 0 2px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .article-body ul,
+    .article-body ol { margin: 0 0 22px; padding-left: 1.3em; }
+
+    .article-body li { margin-bottom: 8px; }
+    .article-body li::marker { color: var(--muted); }
+
+    .article-body blockquote {
+      margin: 0 0 22px;
+      padding-left: 18px;
+      border-left: 3px solid var(--cobalt);
+      color: var(--ink);
+    }
+
+    .article-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      background: rgba(var(--tint-rgb), 0.06);
+      color: var(--ink);
+    }
+
+    .article-body pre {
+      margin: 0 0 22px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(var(--tint-rgb), 0.04);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .article-body pre code { padding: 0; background: none; font-size: inherit; }
+
+    .article-body img { max-width: 100%; height: auto; border-radius: 8px; }
+
+    .article-body hr {
+      height: 1px;
+      margin: 48px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    .article-body table {
+      width: 100%;
+      margin: 8px 0 24px;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 0 8px;
+    }
+
+    .article-body th,
+    .article-body td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: bottom;
+    }
+
+    .article-body thead th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .article-body tbody th {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .article-body td { white-space: nowrap; }
+
+    .sources ol {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .sources li:target { color: var(--ink); }
+
+    .sources li:target a { text-decoration-thickness: 2px; }
+
+    .article-body .section-label {
+      margin: 0 0 16px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .article-title, .article-meta, .article-hero, .article-body {
+        animation: rise 0.6s var(--ease-out) both;
+      }
+      .article-meta { animation-delay: 0.05s; }
+      .article-hero { animation-delay: 0.1s; }
+      .article-body { animation-delay: 0.15s; }
+    }
+
+    @media (max-width: 560px) {
+      .article-body { font-size: 17px; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .role, .rule, .work, .writing { animation: rise 0.6s var(--ease-out) both; }
+      .role { animation-delay: 0.05s; }
+      .rule { animation-delay: 0.1s; }
+      .work { animation-delay: 0.2s; }
+      .writing { animation-delay: 0.3s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<main class="page">
+  <header class="masthead">
+    <a href="../index.html" class="name">Austin Edmonson</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../about.html">About</a>
+      <a href="../projects/index.html">Projects</a>
+    </nav>
+  </header>
+
+  <article>
+    <a href="index.html" class="back">← Writing</a>
+    <h1 class="article-title">Setting Up Kali and Relearning the Network Basics</h1>
+    <p class="article-meta">December 2026 · 5 min read</p>
+
+    <div class="article-body">
+    <p>I'm starting at a security company soon, and I want my networking and security basics in better shape before I do. So I've been working through the learning path on <a href="https://sireninfo.net/learning">sireninfo.net</a>, and I figured I'd write things up as I go.<sup><a href="#src-1">1</a></sup></p>
+
+    <p>The course is about building a pentesting process you can repeat: enumerate a target, get in, escalate privileges, and document it the way a professional would. Before any of that, though, you set up your own Kali machine and get to know it. That's this post.</p>
+
+    <h2>Getting Kali running on an M1</h2>
+
+    <p>I've always used VirtualBox, so that's where I started. The catch is that I'm on an Apple Silicon Mac now, which is ARM, not x86. VirtualBox does support it, but it doesn't feel fully native yet, and I hit a lot of bugs. The screen wouldn't refresh properly, and just getting the VM configured right was a fight.</p>
+
+    <p>So I switched to <a href="https://mac.getutm.app/">UTM</a>, a free, open-source virtualization app for Mac built on QEMU.<sup><a href="#src-2">2</a></sup> On Apple Silicon it runs ARM guests natively, and Kali has an ARM64 build, so nothing gets emulated. It was a much more pleasant experience, though the display still needed some work. I installed the SPICE guest agent (<code>spice-vdagent</code>) inside Kali, unchecked "Resize display to window size automatically" in UTM's display settings, and switched the display card to <code>virtio-ramfb</code>. After that it was stable.</p>
+
+    <h2>Getting to know the machine</h2>
+
+    <p>First I checked what I was actually working with:</p>
+
+<pre><code>uname -m              # processor architecture
+cat /etc/os-release   # Linux distro and release
+free -h               # memory usage, human-readable
+df -h /               # free space on the root filesystem
+whoami                # current user
+id                    # UID and group memberships</code></pre>
+
+    <p>Most of that just confirms the basics. <code>id</code> is the one worth reading closely. Mine says <code>uid=1000</code>, so I'm a regular user and not root, and <code>gid=1000</code> is my primary group. After that comes a list of groups, and each one grants something. <code>sudo</code> lets me elevate. <code>adm</code> lets me read some system logs. <code>dialout</code> gives me serial devices, which I'll need for my Picos. <code>wireshark</code> lets me capture packets, <code>plugdev</code> covers some removable devices, and <code>netdev</code> gives me some network management permissions.</p>
+
+    <p>The habit the course pushes is working as a regular user and reaching for <code>sudo</code> only when you need it, instead of living in a root shell. It's least privilege, applied to your own box.</p>
+
+    <h2>What's listening</h2>
+
+<pre><code>sudo ss -tulnp</code></pre>
+
+    <p>That shows TCP (<code>-t</code>) and UDP (<code>-u</code>) sockets, only the ones listening (<code>-l</code>), with numeric addresses instead of name lookups (<code>-n</code>), and the process behind each one (<code>-p</code>).</p>
+
+    <p>The reason to care is that every service listening on the network is a possible way in. Before I worry about anyone else's machine, I want to know what's running on mine and why. It's the same question an attacker asks when they enumerate a box.</p>
+
+    <h2>Locking down the VM</h2>
+
+    <p>A VM is only as isolated as you configure it to be, so I went through UTM's settings. I turned off the shared directory and clipboard sharing, reviewed which USB devices are connected, denied microphone access, and made sure no ports are forwarded. The VM itself lives on an external SSD.</p>
+
+    <p>The one thing I haven't fixed yet is the network. It's set to Shared Network, which is fine for now but isn't real isolation. That has to change before I run any actual security experiments.</p>
+
+    <h2>Interfaces and addresses</h2>
+
+<pre><code>ip -br addr</code></pre>
+
+    <p>This lists each network interface and its addresses, and <code>-br</code> keeps the output brief. I had two.</p>
+
+    <p><code>lo</code> is the loopback, which is Kali talking to itself: <code>127.0.0.1/8</code> for IPv4 and <code>::1/128</code> for IPv6. Its state shows <code>UNKNOWN</code>, which looks wrong but is normal, since loopback has no physical link.</p>
+
+    <p><code>eth0</code> is a virtual Ethernet adapter that UTM gives Kali. It's <code>UP</code>, with a private <code>192.168.64.x/24</code> address and an IPv6 address with a <code>/64</code> prefix. Funny detail: my Mac is on Wi-Fi, but Kali thinks it's plugged into Ethernet. That's the virtualization layer hiding the real hardware.</p>
+
+    <h2>Where traffic goes</h2>
+
+<pre><code>ip route</code></pre>
+
+    <p>This prints the routing table, which is how Linux decides where to send traffic. The <code>default via</code> line is the gateway, learned through DHCP (<code>proto dhcp</code>) and sent out <code>eth0</code>. The other line is a route Linux created on its own (<code>proto kernel</code>) for my local subnet, marked <code>scope link</code> because those addresses are directly reachable. You'll also see <code>src</code>, the preferred source address, and <code>metric</code>, which ranks routes when more than one could match (lower wins).</p>
+
+    <p>I had to stop and ask myself why I need a default gateway if I already have an IP address. They do different jobs. The IP address identifies my machine. The gateway is where my machine sends traffic for networks it doesn't know how to reach.</p>
+
+<pre><code>                [ Kali · 192.168.64.x ]
+                 /                   \
+         same subnet            everything else
+               |                      |
+   [ local device ]          [ default gateway ]
+     192.168.64.10              192.168.64.1
+   talk directly                   → internet</code></pre>
+
+    <p>You can ask the kernel which route it would use for any destination with <code>ip route get &lt;ip&gt;</code>.</p>
+
+    <p>A good way to test the idea is to imagine deleting the default gateway but keeping the IP. Google becomes unreachable, since internet traffic was going through the gateway and nothing else matches. But I could still talk to other devices on my subnet, because the local route on <code>eth0</code> doesn't need a gateway at all.</p>
+
+    <h2>Subnets and CIDR</h2>
+
+    <p>An IPv4 address is 32 bits, split into four 8-bit octets, so each number runs from 0 (<code>00000000</code>) to 255 (<code>11111111</code>).</p>
+
+    <p>The number after the slash in CIDR says how many of those 32 bits belong to the network. The rest are for hosts, so the size of a block is:</p>
+
+<pre><code>addresses = 2^(32 - CIDR)
+
+/24  →  2^(32 - 24)  =  2^8  =  256</code></pre>
+
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">CIDR</th>
+          <th scope="col">Network bits</th>
+          <th scope="col">Host bits</th>
+          <th scope="col">Addresses</th>
+          <th scope="col">Usable hosts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">/8</th><td>8</td><td>24</td><td>16,777,216</td><td>16,777,214</td></tr>
+        <tr><th scope="row">/16</th><td>16</td><td>16</td><td>65,536</td><td>65,534</td></tr>
+        <tr><th scope="row">/24</th><td>24</td><td>8</td><td>256</td><td>254</td></tr>
+        <tr><th scope="row">/27</th><td>27</td><td>5</td><td>32</td><td>30</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p>Usable hosts is two less because every subnet reserves two addresses. In <code>192.168.1.0/24</code>, <code>192.168.1.0</code> is the network address that identifies the subnet, and <code>192.168.1.255</code> is the broadcast address that reaches every host on it.</p>
+
+    <p>The pattern worth remembering from the table is that every time the prefix goes up by one, the block gets cut in half. One more bit for the network means one less bit for hosts.</p>
+
+    <h2>Next up</h2>
+
+    <p>Next is proper network isolation for the VM, then more enumeration. I'll keep writing these as I go. Partly so I remember it, and partly because trying to explain something is the fastest way to find out I don't actually get it yet.</p>
+
+    <hr />
+
+    <section class="sources" aria-labelledby="sources-label">
+      <h2 class="section-label" id="sources-label">Sources</h2>
+      <ol>
+        <li id="src-1"><a href="https://sireninfo.net/learning">Siren Info: Learning</a></li>
+        <li id="src-2"><a href="https://mac.getutm.app/">UTM: Virtual machines for Mac</a></li>
+      </ol>
+    </section>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <a href="../index.html">Home</a>
+    <a href="index.html">All writing</a>
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener">LinkedIn</a>
+  </footer>
+</main>
+
+</body>
+</html>

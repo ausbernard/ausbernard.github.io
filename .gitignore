@@ -1,2 +1,3 @@
 utilities/*
 .history
+.githooks/private-terms.txt
