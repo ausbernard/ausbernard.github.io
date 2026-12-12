@@ -619,7 +619,7 @@ Remove them and amend the commit, or if you've checked and they're fine:
     <ul>
       <li>Git hooks only run locally. Editing on GitHub's website, or pushing from a fresh clone that hasn't run the <code>git config</code> line, skips it.</li>
       <li>It can't read images, so screenshots still need a human look.</li>
-      <li>It flags some harmless things. A four-part version number looks exactly like a public IP. (It flagged one in this very post before I reworded it.) When that happens, I check it and push with <code>--no-verify</code>.</li>
+      <li>It flags some harmless things. A four-part version number looks exactly like a public IP. (An example in the first draft of this post would have tripped it.) When that happens, I check it and push with <code>--no-verify</code>.</li>
     </ul>
 
     <p>It's a small thing, about a hundred lines, but it means a slip has to get past two checks instead of zero. The hook is <a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">in this site's repo</a> if you want to borrow it.<sup><a href="#src-2">2</a></sup></p>
