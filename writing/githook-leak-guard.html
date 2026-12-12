@@ -622,6 +622,14 @@ Remove them and amend the commit, or if you've checked and they're fine:
       <li>It flags some harmless things. A four-part version number looks exactly like a public IP. (An example in the first draft of this post would have tripped it.) When that happens, I check it and push with <code>--no-verify</code>.</li>
     </ul>
 
+    <h2>Making it stricter later</h2>
+
+    <p>The bigger gap is that everything here runs on my machine. If I want this stricter, the next step is a server-side check: a GitHub Actions workflow that runs the same scan on every push and pull request.<sup><a href="#src-3">3</a></sup> That can't be skipped from my laptop, and it catches edits made on GitHub's website too. It runs after the push, so it flags a problem instead of preventing it, but paired with branch protection on <code>main</code>, nothing gets published without passing.</p>
+
+    <p>It's not perfect, and that's fine for now. The realistic risk on a personal blog is an accidental slip, not someone working around the guard on purpose.</p>
+
+    <h2>Wrapping up</h2>
+
     <p>It's a small thing, about a hundred lines, but it means a slip has to get past two checks instead of zero. The hook is <a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">in this site's repo</a> if you want to borrow it.<sup><a href="#src-2">2</a></sup></p>
 
     <hr />
@@ -631,6 +639,7 @@ Remove them and amend the commit, or if you've checked and they're fine:
       <ol>
         <li id="src-1"><a href="https://git-scm.com/docs/githooks#_pre_push">Git documentation: githooks, pre-push</a></li>
         <li id="src-2"><a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">ausbernard.github.io: .githooks/pre-push</a></li>
+        <li id="src-3"><a href="https://docs.github.com/en/actions">GitHub Docs: GitHub Actions</a></li>
       </ol>
     </section>
     </div>
