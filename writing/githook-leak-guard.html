@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Git Hook So Neither I Nor My AI Agent Leak Anything — Austin Edmonson</title>
+  <meta name="description" content="A small pre-push hook, plus a few rules for my AI agent, so nothing sensitive ends up on my public site." />
+  <script>
+    try {
+      var t = localStorage.getItem('theme');
+      if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark-mode');
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    /* ---------- Tokens ---------- */
+    :root {
+      --bg: #FCFCFA;
+      --ink: #1A1A1A;
+      --muted: #7A7461;
+      --border: #E3DCC9;
+      --body: #3D3A33;
+      --tint-rgb: 26, 26, 26;
+      --cobalt: #0047AB;
+      --button: #0047AB;
+      --button-hover: #003A8C;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --gutter: clamp(24px, 8vw, 128px);
+    }
+
+    html.dark-mode {
+      --bg: #0F0F0E;
+      --ink: #EDEBE6;
+      --muted: #A39E90;
+      --border: #2A2824;
+      --body: #CFCBC2;
+      --tint-rgb: 237, 235, 230;
+      --cobalt: #5B8FFF;
+      color-scheme: dark;
+    }
+
+    /* ---------- Base ---------- */
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    .page {
+      padding: 32px var(--gutter) 48px;
+      font-family: var(--font-sans);
+    }
+
+    /* Reading column stays left-aligned; the masthead spans the full width. */
+    .page > :not(.masthead) { max-width: 680px; }
+
+    /* ---------- Name ---------- */
+    .name {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+
+    .site-nav {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .site-nav a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 0;
+      transition: color 0.2s ease;
+    }
+
+    .site-nav a:hover { color: var(--cobalt); }
+
+    .site-nav a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Intro ---------- */
+    .intro {
+      margin: clamp(56px, 12vh, 112px) 0 0;
+      font-size: clamp(20px, 2.6vw, 26px);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+    }
+
+    .intro-lead {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .intro-sub { color: var(--muted); }
+
+    .role span { display: block; }
+
+    .role {
+      margin: 20px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .rule {
+      height: 1px;
+      margin: 40px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    /* ---------- Writing ---------- */
+    .section-label {
+      margin: 0 0 20px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    .post-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .post {
+      display: block;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .post-list li:first-child .post { padding-top: 0; }
+
+    .post-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .post-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: color 0.2s ease;
+    }
+
+    .post-title::after {
+      content: " →";
+      display: inline-block;
+      width: 0;
+      white-space: pre;
+      opacity: 0;
+      transform: translateX(-4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .post:hover .post-title::after,
+    .post:focus-visible .post-title::after {
+      opacity: 1;
+      transform: none;
+    }
+
+    .post-date {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .post-excerpt {
+      display: block;
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .post:hover .post-title,
+    .post:focus-visible .post-title { color: var(--cobalt); }
+
+    .post:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .section + .section { margin-top: 72px; }
+
+    /* Secondary action: outline in the Courier + cobalt system, fills on hover. */
+    .more-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 11px 18px;
+      border: 1.5px solid var(--cobalt);
+      border-radius: 6px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .more-link span { transition: transform 0.2s var(--ease-out); }
+
+    .more-link:hover,
+    .more-link:focus-visible {
+      background: var(--cobalt);
+      color: var(--bg);
+    }
+
+    .more-link:active { transform: translateY(1px); }
+
+    .more-link:hover span { transform: translateX(3px); }
+
+    .more-link:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 96px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer a:hover { color: var(--cobalt); }
+
+    .footer a:focus-visible {
+      color: var(--cobalt);
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    /* ---------- Article ---------- */
+    a.name { text-decoration: none; }
+
+    .page > * { max-width: 680px; }
+    .page > article > * { max-width: 680px; }
+    .page > .masthead { max-width: none; }
+
+    .back {
+      display: inline-block;
+      margin-top: clamp(40px, 8vh, 80px);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .back:hover, .back:focus-visible { color: var(--cobalt); }
+
+    .back:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 3px;
+    }
+
+    .article-title {
+      margin: 20px 0 0;
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .article-meta {
+      margin: 16px 0 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .article-hero {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 340px;
+      object-fit: cover;
+      margin-top: 32px;
+      border-radius: 12px;
+    }
+
+    .article-hero-full { max-height: none; }
+
+    .article-hero-outlined { border: 2px solid var(--cobalt); }
+
+    .article-caption {
+      margin: 10px 0 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .article-body {
+      max-width: 640px;
+      margin-top: 40px;
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--body);
+    }
+
+    .article-body > :first-child { margin-top: 0; }
+
+    .article-body p { margin: 0 0 22px; }
+
+    .article-body h2 {
+      margin: 48px 0 14px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .article-body h3 {
+      margin: 32px 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .article-body strong { font-weight: 650; color: var(--ink); }
+
+    .article-body a {
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .article-body a:hover { text-decoration-thickness: 2px; }
+
+    .article-body a:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    /* Footnote markers: no extra line height, easy to tap. */
+    .article-body sup {
+      line-height: 0;
+      font-size: 0.7em;
+      vertical-align: super;
+    }
+
+    .article-body sup a {
+      padding: 0 2px;
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .article-body ul,
+    .article-body ol { margin: 0 0 22px; padding-left: 1.3em; }
+
+    .article-body li { margin-bottom: 8px; }
+    .article-body li::marker { color: var(--muted); }
+
+    .article-body blockquote {
+      margin: 0 0 22px;
+      padding-left: 18px;
+      border-left: 3px solid var(--cobalt);
+      color: var(--ink);
+    }
+
+    .article-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      background: rgba(var(--tint-rgb), 0.06);
+      color: var(--ink);
+    }
+
+    .article-body pre {
+      margin: 0 0 22px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(var(--tint-rgb), 0.04);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .article-body pre code { padding: 0; background: none; font-size: inherit; }
+
+    .article-body img { max-width: 100%; height: auto; border-radius: 8px; }
+
+    .article-body hr {
+      height: 1px;
+      margin: 48px 0;
+      border: 0;
+      background: linear-gradient(to right, var(--cobalt) 48px, var(--border) 48px);
+    }
+
+    .article-body table {
+      width: 100%;
+      margin: 8px 0 24px;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 0 8px;
+    }
+
+    .article-body th,
+    .article-body td {
+      padding: 10px 12px 10px 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: bottom;
+    }
+
+    .article-body thead th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .article-body tbody th {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .article-body td { white-space: nowrap; }
+
+    .sources ol {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .sources li:target { color: var(--ink); }
+
+    .sources li:target a { text-decoration-thickness: 2px; }
+
+    .article-body .section-label {
+      margin: 0 0 16px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cobalt);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .article-title, .article-meta, .article-hero, .article-body {
+        animation: rise 0.6s var(--ease-out) both;
+      }
+      .article-meta { animation-delay: 0.05s; }
+      .article-hero { animation-delay: 0.1s; }
+      .article-body { animation-delay: 0.15s; }
+    }
+
+    @media (max-width: 560px) {
+      .article-body { font-size: 17px; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 560px) {
+      .post-head {
+        flex-direction: column;
+        gap: 4px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .masthead { gap: 8px 12px; }
+      .name { font-size: 18px; }
+      .site-nav { gap: 14px; font-size: 13px; }
+    }
+
+    @media (max-width: 360px) {
+      .name { font-size: 16px; }
+      .site-nav { gap: 12px; font-size: 12px; }
+    }
+
+    /* ---------- Motion ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      .intro, .role, .rule, .work, .writing { animation: rise 0.6s var(--ease-out) both; }
+      .role { animation-delay: 0.05s; }
+      .rule { animation-delay: 0.1s; }
+      .work { animation-delay: 0.2s; }
+      .writing { animation-delay: 0.3s; }
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<main class="page">
+  <header class="masthead">
+    <a href="../index.html" class="name">Austin Edmonson</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../about.html">About</a>
+      <a href="../projects/index.html">Projects</a>
+    </nav>
+  </header>
+
+  <article>
+    <a href="index.html" class="back">← Writing</a>
+    <h1 class="article-title">A Git Hook So Neither I Nor My AI Agent Leak Anything</h1>
+    <p class="article-meta">December 2026 · 4 min read</p>
+
+    <div class="article-body">
+    <p>I've started writing about learning security on this site, which means pasting terminal output, IP addresses and setup details into posts. The repo is public. And I use Claude Code as an agent here, so I'm not the only one who can commit and push.</p>
+
+    <p>That's a lot of ways for something to slip out: my real IP in a code block, my username in a shell prompt, a token in an example, or something about work I'm not allowed to share. So I set up a guard with two layers.</p>
+
+    <h2>Layer one: a pre-push hook</h2>
+
+    <p>Git can run a script before it pushes. If the script exits with anything other than 0, the push is cancelled.<sup><a href="#src-1">1</a></sup> Mine is a short Python script in <code>.githooks/pre-push</code>, turned on with:</p>
+
+<pre><code>git config core.hooksPath .githooks</code></pre>
+
+    <p>It only looks at lines the push <em>adds</em>, so old content never trips it. Git hands the hook the commits being pushed, the hook diffs them, and it checks every new line for things that shouldn't be public: public IP addresses, private keys, AWS, GitHub and Slack tokens, password assignments, email addresses, <code>user@host</code> shell prompts, and MAC addresses.</p>
+
+    <p>If it finds anything, the push stops and it tells me what and where:</p>
+
+<pre><code>pre-push: blocked. These added lines look sensitive:
+
+  writing/new-post.html: public IP address: &lt;my public IP&gt;
+  writing/new-post.html: private term: &lt;redacted&gt;
+
+Remove them and amend the commit, or if you've checked and they're fine:
+  git push --no-verify</code></pre>
+
+    <p>The IP check uses Python's <code>ipaddress</code> module, so it can tell my real IP from a private lab address like <code>192.168.64.1</code>. Lab addresses are fine to post and don't get flagged.</p>
+
+    <h3>Private terms</h3>
+
+    <p>Some things are specific to me, like words I never want in a post. The hook reads those from <code>.githooks/private-terms.txt</code>, one per line, and that file is gitignored.</p>
+
+    <p>That part matters, and I almost got it wrong. My first draft put those terms right in the hook and in the agent's instructions. Both files are committed to a public repo, so the guard would have published the exact things it was supposed to protect. A list of what you're hiding is itself sensitive, so it stays on my machine.</p>
+
+    <h2>Layer two: rules for the agent</h2>
+
+    <p>A regex can't judge context. It doesn't know whether a paragraph says too much about work, or whether a screenshot shows my Wi-Fi network name. So the repo also has a <code>CLAUDE.md</code>, the file Claude Code reads for project instructions. It tells the agent to review everything in a push before pushing, and to stop and tell me if it finds:</p>
+
+    <ul>
+      <li>details about an employer</li>
+      <li>network details that point at my real machines</li>
+      <li>identifying terminal output, like real hostnames or exact service versions</li>
+      <li>secrets, even inside code samples</li>
+      <li>personal details like plans or location</li>
+      <li>any of the above in a new image</li>
+    </ul>
+
+    <p>It's also told never to skip the hook with <code>--no-verify</code> unless I approve that specific finding. The hook covers the obvious patterns, and the agent covers the judgment calls.</p>
+
+    <h2>What it doesn't cover</h2>
+
+    <p>It isn't airtight, and I'd rather know where the holes are:</p>
+
+    <ul>
+      <li>Git hooks only run locally. Editing on GitHub's website, or pushing from a fresh clone that hasn't run the <code>git config</code> line, skips it.</li>
+      <li>It can't read images, so screenshots still need a human look.</li>
+      <li>It flags some harmless things. A four-part version number looks exactly like a public IP. (It flagged one in this very post before I reworded it.) When that happens, I check it and push with <code>--no-verify</code>.</li>
+    </ul>
+
+    <p>It's a small thing, about a hundred lines, but it means a slip has to get past two checks instead of zero. The hook is <a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">in this site's repo</a> if you want to borrow it.<sup><a href="#src-2">2</a></sup></p>
+
+    <hr />
+
+    <section class="sources" aria-labelledby="sources-label">
+      <h2 class="section-label" id="sources-label">Sources</h2>
+      <ol>
+        <li id="src-1"><a href="https://git-scm.com/docs/githooks#_pre_push">Git documentation: githooks, pre-push</a></li>
+        <li id="src-2"><a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">ausbernard.github.io: .githooks/pre-push</a></li>
+      </ol>
+    </section>
+    </div>
+  </article>
+
+  <footer class="footer">
+    <a href="../index.html">Home</a>
+    <a href="index.html">All writing</a>
+    <a href="https://github.com/ausbernard" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/abedmonson" target="_blank" rel="noopener">LinkedIn</a>
+  </footer>
+</main>
+
+</body>
+</html>
