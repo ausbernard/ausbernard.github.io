@@ -577,16 +577,17 @@
 
 <pre><code>git config core.hooksPath .githooks</code></pre>
 
-    <p>It only looks at lines the push <em>adds</em>, so old content never trips it. Git hands the hook the commits being pushed, the hook diffs them, and it checks every new line for things that shouldn't be public: public IP addresses, private keys, AWS, GitHub and Slack tokens, password assignments, email addresses, <code>user@host</code> shell prompts, and MAC addresses.</p>
+    <p>It only looks at lines the push <em>adds</em>, so old content never trips it. Git hands the hook the commits being pushed, and it checks every commit on its own, not just the end result. That matters on a public repo: if I add a token in one commit and delete it in the next, the token is still sitting in the history for anyone to read. It checks every new line for things that shouldn't be public: public IP addresses, private keys, AWS, GitHub and Slack tokens, password assignments, email addresses, <code>user@host</code> shell prompts, and MAC addresses.</p>
 
-    <p>If it finds anything, the push stops and it tells me what and where:</p>
+    <p>If it finds anything, the push stops and it tells me the commit, file and line. It never prints the match in full, since terminal output ends up in logs, scrollback and my agent's transcript. Secrets are partly masked, and personal things are hidden completely:</p>
 
 <pre><code>pre-push: blocked. These added lines look sensitive:
 
-  writing/new-post.html: public IP address: &lt;my public IP&gt;
-  writing/new-post.html: private term: &lt;redacted&gt;
+  3f9c2ab writing/new-post.html:14: GitHub token: ghp_************************o5p6
+  3f9c2ab writing/new-post.html:22: private term: [hidden]
 
-Remove them and amend the commit, or if you've checked and they're fine:
+Remove them from every commit (amend or rebase, since history is public too),
+or if you've checked and they're fine:
   git push --no-verify</code></pre>
 
     <p>The IP check uses Python's <code>ipaddress</code> module, so it can tell my real IP from a private lab address like <code>192.168.64.1</code>. Lab addresses are fine to post and don't get flagged.</p>
@@ -630,7 +631,9 @@ Remove them and amend the commit, or if you've checked and they're fine:
 
     <h2>Wrapping up</h2>
 
-    <p>It's a small thing, about a hundred lines, but it means a slip has to get past two checks instead of zero. The hook is <a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">in this site's repo</a> if you want to borrow it.<sup><a href="#src-2">2</a></sup></p>
+    <p>It also has tests. <code>.githooks/test_pre_push.py</code> builds a throwaway repo with a fake remote and runs real pushes against it: a secret added then removed, odd filenames, merges, a new branch with no <code>main</code>. A review of the first version found real holes, and each one now has a test that failed before the fix.</p>
+
+    <p>It's a small thing, about two hundred lines, but it means a slip has to get past two checks instead of zero. The hook is <a href="https://github.com/ausbernard/ausbernard.github.io/blob/main/.githooks/pre-push">in this site's repo</a> if you want to borrow it.<sup><a href="#src-2">2</a></sup></p>
 
     <hr />
 
